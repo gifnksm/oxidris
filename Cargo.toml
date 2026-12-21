@@ -1,15 +1,17 @@
 [workspace]
-members = ["crates/*"]
 resolver = "3"
+members = ["crates/*"]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.100"
 
 [workspace.dependencies]
+anyhow = "1.0.100"
 arrayvec = "0.7.6"
-clap = { version = "4.5.53", features = ["derive"] }
 chrono = { version = "0.4.42" }
+clap = { version = "4.5.53", features = ["derive"] }
 crossterm = "0.29.0"
 derive_more = "2.1.1"
 rand = "0.9.2"
@@ -19,13 +21,28 @@ ratatui = "0.30.0"
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0.148"
 
-oxidris-engine = { path = "crates/oxidris-engine" }
-oxidris-evaluator = { path = "crates/oxidris-evaluator" }
-oxidris-training = { path = "crates/oxidris-training" }
-oxidris-stats = { path = "crates/oxidris-stats" }
-ratatui-runtime = { path = "crates/ratatui-runtime" }
+oxidris-analysis = { path = "crates/oxidris-analysis", version = "0.1.0" }
+oxidris-engine = { path = "crates/oxidris-engine", version = "0.1.0" }
+oxidris-evaluator = { path = "crates/oxidris-evaluator", version = "0.1.0" }
+oxidris-stats = { path = "crates/oxidris-stats", version = "0.1.0" }
+oxidris-training = { path = "crates/oxidris-training", version = "0.1.0" }
+ratatui-runtime = { path = "crates/ratatui-runtime", version = "0.1.0" }
+
+[workspace.lints.cargo]
+pedantic = { level = "warn", priority = -1 }
+
+# Restriction group
+non_kebab_case_features = "warn"
+non_kebab_case_packages = "warn"
 
 [workspace.lints.clippy]
+cargo = { level = "warn", priority = -1 }
 pedantic = { level = "warn", priority = -1 }
-missing_panics_doc = "allow"
+
+# Cargo group
+cargo_common_metadata = "allow"  # TODO: Remove after completing package metadata (e.g., keywords and categories) before publishing.
+multiple_crate_versions = "allow"
+
+# Pedantic group
 missing_errors_doc = "allow"
+missing_panics_doc = "allow"

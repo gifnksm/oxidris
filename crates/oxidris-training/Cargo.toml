@@ -2,6 +2,7 @@
 name = "oxidris-training"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 
 [dependencies]
 oxidris-engine.workspace = true
