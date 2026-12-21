@@ -1,11 +1,11 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use oxidris_evaluator::board_feature::{self, BoxedBoardFeature, transform::FeatureProcessing};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct AiModel {
     pub name: String,
-    pub trained_at: DateTime<Utc>,
+    pub trained_at: Timestamp,
     pub final_fitness: f32,
     pub board_features: Vec<TrainedBoardFeature>,
 }

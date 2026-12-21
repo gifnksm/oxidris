@@ -7,7 +7,7 @@ use std::{
 };
 
 use anyhow::Context;
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use oxidris_engine::{GameSession, GameStats, HoldError, PieceCollisionError, PieceSeed};
 use rand::Rng as _;
 
@@ -181,11 +181,11 @@ impl SessionHistory {
     }
 
     pub fn to_recorded_session(&self) -> RecordedSession {
-        let timestamp = Utc::now();
+        let timestamp = Timestamp::now();
         self.to_recorded_session_with_timestamp(timestamp)
     }
 
-    fn to_recorded_session_with_timestamp(&self, timestamp: DateTime<Utc>) -> RecordedSession {
+    fn to_recorded_session_with_timestamp(&self, timestamp: Timestamp) -> RecordedSession {
         let final_stats = self
             .final_stats
             .clone()
@@ -212,20 +212,20 @@ impl SessionHistory {
     /// # Panics
     ///
     /// Panics if called before [`RecordingSession::into_history`] sets the final stats.
-    /// This should not happen in normal usage since `SessionHistory` is only
-    /// accessible through `into_history`.
+    /// This should not happen in normal usage since `SessionHistory` is only accessible
+    /// through `into_history`.
     pub fn save(&self, record_dir: &Path) -> anyhow::Result<()> {
         fs::create_dir_all(record_dir)
             .with_context(|| format!("Failed to create directory {}", record_dir.display()))?;
 
-        let timestamp = Utc::now();
+        let timestamp = Timestamp::now();
         let prefix = match &self.player {
             PlayerInfo::Manual => "manual".to_owned(),
             PlayerInfo::Auto { model } => {
                 format!("ai_{}", model.name)
             }
         };
-        let filename = format!("{prefix}_{}.json", timestamp.format("%Y%m%d_%H%M%S"));
+        let filename = format!("{prefix}_{}.json", timestamp.strftime("%Y%m%d_%H%M%S"));
         let filepath = record_dir.join(filename);
 
         let data = self.to_recorded_session_with_timestamp(timestamp);

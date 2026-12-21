@@ -1,6 +1,6 @@
 use std::{iter, path::PathBuf};
 
-use chrono::Utc;
+use jiff::Timestamp;
 use oxidris_engine::GameField;
 use oxidris_evaluator::{
     board_feature::BoxedBoardFeature,
@@ -226,7 +226,7 @@ fn save_model(
 ) -> anyhow::Result<()> {
     let model = AiModel {
         name: model_name.to_owned(),
-        trained_at: Utc::now(),
+        trained_at: Timestamp::now(),
         final_fitness: individual.fitness(),
         board_features: iter::zip(features, individual.weights())
             .map(|(f, w)| {

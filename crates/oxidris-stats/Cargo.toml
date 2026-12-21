@@ -3,6 +3,9 @@ name = "oxidris-stats"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+description = "Descriptive statistics, percentiles, histograms, and survival analysis for Oxidris"
+repository.workspace = true
+license.workspace = true
 
 [dependencies]
 

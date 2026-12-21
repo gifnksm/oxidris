@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use oxidris_engine::{BitBoard, GameStats, Piece, PieceSeed};
 use serde::{Deserialize, Serialize};
 
@@ -8,7 +8,7 @@ use crate::schema::ai_model::AiModel;
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RecordedSession {
     /// Timestamp when recording was created (ISO 8601 format)
-    pub recorded_at: DateTime<Utc>,
+    pub recorded_at: Timestamp,
     /// Random seed used for piece generation
     pub seed: PieceSeed,
     /// Player information (manual or AI with model data)
