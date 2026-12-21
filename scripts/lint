@@ -1,4 +1,5 @@
-#!/bin/bash
+#!/usr/bin/env bash
+
 # Unified Linter - Declarative Configuration
 # Checks and optionally auto-fixes code and documentation issues
 #
@@ -408,6 +409,7 @@ parse_args() {
 }
 
 show_usage() {
+    # editorconfig-checker-disable
     cat <<'EOF'
 Usage: ./scripts/lint [TARGET] [--fix]
 
@@ -430,6 +432,7 @@ Examples:
   ./scripts/lint shell        # Check shell scripts only (no auto-fix)
   ./scripts/lint shell --fix  # Check and fix shell scripts
 EOF
+    # editorconfig-checker-enable
     exit 0
 }
 
