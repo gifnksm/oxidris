@@ -2,9 +2,10 @@
 name = "oxidris-analysis"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 
 [dependencies]
-derive_more = { workspace = true, features = ["error", "display"] }
+derive_more = { workspace = true, features = ["display", "error"] }
 oxidris-engine.workspace = true
 oxidris-evaluator.workspace = true
 oxidris-stats.workspace = true

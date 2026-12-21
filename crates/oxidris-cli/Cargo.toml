@@ -2,18 +2,19 @@
 name = "oxidris-cli"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 
 [[bin]]
 name = "oxidris"
 path = "src/main.rs"
 
 [dependencies]
-anyhow = "1.0.100"
+anyhow.workspace = true
 chrono = { workspace = true, features = ["serde"] }
 clap.workspace = true
 crossterm.workspace = true
 derive_more = { workspace = true, features = ["from_str"] }
-oxidris-analysis = { version = "0.1.0", path = "../oxidris-analysis" }
+oxidris-analysis.workspace = true
 oxidris-engine.workspace = true
 oxidris-evaluator.workspace = true
 oxidris-stats.workspace = true
