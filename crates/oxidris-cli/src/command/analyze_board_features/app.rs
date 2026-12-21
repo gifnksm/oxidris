@@ -3,8 +3,8 @@ use oxidris_analysis::{
     index::BoardIndex, sample::BoardSample, statistics::BoardFeatureStatistics,
 };
 use oxidris_evaluator::board_feature::BoxedBoardFeature;
+use oxidris_ratatui_runtime::{App, Runtime};
 use ratatui::Frame;
-use ratatui_runtime::{App, Runtime};
 
 use crate::command::analyze_board_features::screens::Screen;
 

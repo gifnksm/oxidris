@@ -2,6 +2,7 @@ use std::{path::PathBuf, time::Duration};
 
 use crossterm::event::{Event, KeyCode, KeyEvent};
 use oxidris_engine::{Block, BlockBoard};
+use oxidris_ratatui_runtime::{RenderMode, Runtime, Screen, ScreenTransition};
 use ratatui::{
     Frame,
     layout::{Constraint, HorizontalAlignment, Layout, Spacing},
@@ -10,7 +11,6 @@ use ratatui::{
     text::{Line, Text},
     widgets::{Block as BlockWidget, Padding, Paragraph},
 };
-use ratatui_runtime::{RenderMode, Runtime, Screen, ScreenTransition};
 
 use crate::{
     DEFAULT_FRAME_RATE,

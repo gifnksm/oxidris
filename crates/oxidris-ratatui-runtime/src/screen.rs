@@ -41,8 +41,8 @@ use crate::{App, Runtime};
 ///
 /// ```rust
 /// use crossterm::event::Event;
+/// use oxidris_ratatui_runtime::{RenderMode, Runtime, Screen, ScreenTransition};
 /// use ratatui::Frame;
-/// use ratatui_runtime::{RenderMode, Runtime, Screen, ScreenTransition};
 ///
 /// #[derive(Debug)]
 /// struct MyScreen {}

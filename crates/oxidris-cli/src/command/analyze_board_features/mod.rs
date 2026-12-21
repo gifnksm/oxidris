@@ -29,7 +29,7 @@ use std::path::PathBuf;
 use oxidris_analysis::{
     index::BoardIndex, sample::BoardSample, statistics::BoardFeatureStatistics,
 };
-use ratatui_runtime::Runtime;
+use oxidris_ratatui_runtime::Runtime;
 
 use crate::{
     command::analyze_board_features::app::AnalyzeBoardApp,
