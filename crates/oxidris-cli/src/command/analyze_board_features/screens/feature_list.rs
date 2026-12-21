@@ -303,7 +303,7 @@ impl Widget for FeatureStatistics<'_> {
         let mut text = vec![
             Line::raw(format!("  Mean:   {:10.2}", stats.mean)),
             Line::raw(format!("  Median: {:10.2}", stats.median)),
-            Line::raw(format!("  Min:    {:10.2}", stats.min,)),
+            Line::raw(format!("  Min:    {:10.2}", stats.min)),
         ];
         for p in [1, 5, 10, 25, 50, 75, 90, 95, 99] {
             text.push(Line::raw(format!(
@@ -312,8 +312,8 @@ impl Widget for FeatureStatistics<'_> {
             )));
         }
         text.extend([
-            Line::raw(format!("  Max:    {:10.2}", stats.max,)),
-            Line::raw(format!("  StdDev: {:10.2}", stats.std_dev,)),
+            Line::raw(format!("  Max:    {:10.2}", stats.max)),
+            Line::raw(format!("  StdDev: {:10.2}", stats.std_dev)),
         ]);
 
         let paragraph = Paragraph::new(text);
