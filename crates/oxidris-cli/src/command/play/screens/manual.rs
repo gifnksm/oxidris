@@ -1,10 +1,10 @@
 use crossterm::event::{Event, KeyCode, KeyEvent};
 use oxidris_engine::SessionState;
+use oxidris_ratatui_runtime::{RenderMode, Runtime, Screen, ScreenTransition};
 use ratatui::{
     Frame,
     layout::{Constraint, Layout},
 };
-use ratatui_runtime::{RenderMode, Runtime, Screen, ScreenTransition};
 
 use crate::{
     DEFAULT_FRAME_RATE,

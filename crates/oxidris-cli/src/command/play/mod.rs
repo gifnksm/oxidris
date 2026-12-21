@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use ratatui_runtime::{Runtime, ScreenStack};
+use oxidris_ratatui_runtime::{Runtime, ScreenStack};
 
 use crate::{
     command::play::screens::{AutoPlayScreen, ManualPlayScreen},

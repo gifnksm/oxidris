@@ -11,11 +11,11 @@ use oxidris_evaluator::{
     placement_evaluator::FeatureBasedPlacementEvaluator,
     turn_evaluator::{TurnEvaluator, TurnPlan},
 };
+use oxidris_ratatui_runtime::{RenderMode, Runtime, Screen, ScreenTransition};
 use ratatui::{
     Frame,
     layout::{Constraint, Layout},
 };
-use ratatui_runtime::{RenderMode, Runtime, Screen, ScreenTransition};
 
 use crate::{
     DEFAULT_FRAME_RATE,
