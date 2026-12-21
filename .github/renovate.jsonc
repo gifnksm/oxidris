@@ -27,6 +27,12 @@
   "packageRules": [
     {
       "matchManagers": ["cargo"],
+      "matchPackageNames": ["clap", "clap_*", "clap-*"],
+      "groupName": "clap crates",
+      "separateMajorMinor": false
+    },
+    {
+      "matchManagers": ["cargo"],
       "matchPackageNames": ["rand", "rand_*"],
       "groupName": "rand crates",
       "separateMajorMinor": false
