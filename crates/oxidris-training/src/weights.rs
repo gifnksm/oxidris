@@ -57,7 +57,7 @@
 //! * [`oxidris_evaluator::session_evaluator`] explains weight interpretation and
 //!   fitness
 
-use rand::Rng;
+use rand::{Rng, RngExt as _};
 use rand_distr::Normal;
 
 /// Creates a weight vector by applying a function to each index.

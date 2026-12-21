@@ -1,7 +1,7 @@
 use std::{collections::VecDeque, fmt::Write as _};
 
 use rand::{
-    Rng, SeedableRng as _,
+    Rng, RngExt as _, SeedableRng as _,
     distr::{Distribution, StandardUniform},
     seq::SliceRandom,
 };
@@ -71,7 +71,7 @@ impl Default for PieceBuffer {
 ///
 /// ```
 /// use oxidris_engine::{GameSession, PieceSeed};
-/// use rand::Rng as _;
+/// use rand::RngExt as _;
 ///
 /// // Generate a random seed
 /// let seed: PieceSeed = rand::rng().random();

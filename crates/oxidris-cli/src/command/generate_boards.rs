@@ -6,7 +6,7 @@ use oxidris_evaluator::{
     placement_analysis::PlacementAnalysis, placement_evaluator::PlacementEvaluator,
     turn_evaluator::TurnEvaluator,
 };
-use rand::Rng;
+use rand::{Rng, RngExt as _};
 
 use crate::util::Output;
 

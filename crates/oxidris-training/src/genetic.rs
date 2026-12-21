@@ -389,7 +389,7 @@ where
 {
     assert!(tournament_size > 0);
     population
-        .choose_multiple(rng, tournament_size)
+        .sample(rng, tournament_size)
         .max_by(|a, b| a.fitness.partial_cmp(&b.fitness).unwrap())
         .unwrap()
 }
