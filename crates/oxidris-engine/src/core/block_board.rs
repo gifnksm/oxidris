@@ -1,6 +1,6 @@
 use super::{
-    PLAYABLE_HEIGHT, PLAYABLE_WIDTH, SENTINEL_MARGIN_BOTTOM, SENTINEL_MARGIN_LEFT,
-    SENTINEL_MARGIN_RIGHT, SENTINEL_MARGIN_TOP, TOTAL_HEIGHT, TOTAL_WIDTH,
+    PLAYABLE_HEIGHT, PLAYABLE_WIDTH, PLAYABLE_X_RANGE, PLAYABLE_Y_RANGE, SENTINEL_MARGIN_BOTTOM,
+    SENTINEL_MARGIN_LEFT, SENTINEL_MARGIN_RIGHT, SENTINEL_MARGIN_TOP, TOTAL_HEIGHT, TOTAL_WIDTH,
     piece::{Piece, PieceKind},
 };
 
@@ -55,9 +55,7 @@ impl BlockRow {
     };
 
     fn playable_cells(&self) -> &[Block; PLAYABLE_WIDTH] {
-        self.cells[SENTINEL_MARGIN_LEFT..][..PLAYABLE_WIDTH]
-            .try_into()
-            .unwrap()
+        self.cells[PLAYABLE_X_RANGE].try_into().unwrap()
     }
 
     fn is_filled(&self) -> bool {
@@ -144,7 +142,7 @@ impl BlockBoard {
     ///
     /// Each row is a fixed-size array of playable cells.
     pub fn playable_rows(&self) -> impl Iterator<Item = &[Block; PLAYABLE_WIDTH]> {
-        self.rows[SENTINEL_MARGIN_TOP..][..PLAYABLE_HEIGHT]
+        self.rows[PLAYABLE_Y_RANGE]
             .iter()
             .map(BlockRow::playable_cells)
     }
@@ -196,7 +194,7 @@ impl BlockBoard {
     ///
     /// The number of lines cleared (0-4 in standard gameplay).
     pub fn clear_lines(&mut self) -> usize {
-        let playable_rows = &mut self.rows[SENTINEL_MARGIN_TOP..][..PLAYABLE_HEIGHT];
+        let playable_rows = &mut self.rows[PLAYABLE_Y_RANGE];
         let mut count = 0;
         for y in (0..PLAYABLE_HEIGHT).rev() {
             if playable_rows[y].is_filled() {
@@ -220,10 +218,9 @@ mod tests {
     fn test_initial_board() {
         let board = BlockBoard::INITIAL;
 
-        for y in 0..TOTAL_HEIGHT {
-            for x in 0..TOTAL_WIDTH {
-                let cell = board.rows[y].cells[x];
-                if y >= SENTINEL_MARGIN_TOP + PLAYABLE_HEIGHT {
+        for (y, row) in board.rows.into_iter().enumerate() {
+            for (x, cell) in row.cells.into_iter().enumerate() {
+                if y >= PLAYABLE_Y_RANGE.end {
                     assert_eq!(
                         cell,
                         Block::Wall,
@@ -231,7 +228,7 @@ mod tests {
                     );
                     continue;
                 }
-                if !(SENTINEL_MARGIN_LEFT..SENTINEL_MARGIN_LEFT + PLAYABLE_WIDTH).contains(&x) {
+                if !PLAYABLE_X_RANGE.contains(&x) {
                     assert_eq!(
                         cell,
                         Block::Wall,
@@ -282,9 +279,7 @@ mod tests {
         assert!(!row.is_filled());
 
         // Fill playable area
-        for x in SENTINEL_MARGIN_LEFT..SENTINEL_MARGIN_LEFT + PLAYABLE_WIDTH {
-            row.cells[x] = Block::Piece(PieceKind::I);
-        }
+        row.cells[PLAYABLE_X_RANGE].fill(Block::Piece(PieceKind::I));
         // Now it should be filled
         assert!(row.is_filled());
     }
@@ -313,9 +308,7 @@ mod tests {
         let mut board = BlockBoard::INITIAL;
 
         // Fill first playable line
-        for x in SENTINEL_MARGIN_LEFT..SENTINEL_MARGIN_LEFT + PLAYABLE_WIDTH {
-            board.rows[SENTINEL_MARGIN_TOP].cells[x] = Block::Piece(PieceKind::I);
-        }
+        board.rows[SENTINEL_MARGIN_TOP].cells[PLAYABLE_X_RANGE].fill(Block::Piece(PieceKind::I));
 
         // Clear lines should remove the filled line
         let cleared = board.clear_lines();
@@ -333,11 +326,8 @@ mod tests {
         let mut board = BlockBoard::INITIAL;
 
         // Fill three consecutive lines
-        for i in 0..3 {
-            let y = SENTINEL_MARGIN_TOP + i;
-            for x in SENTINEL_MARGIN_LEFT..SENTINEL_MARGIN_LEFT + PLAYABLE_WIDTH {
-                board.rows[y].cells[x] = Block::Piece(PieceKind::I);
-            }
+        for row in &mut board.rows[PLAYABLE_Y_RANGE][..3] {
+            row.cells[PLAYABLE_X_RANGE].fill(Block::Piece(PieceKind::I));
         }
 
         // Clear lines
@@ -345,9 +335,7 @@ mod tests {
         assert_eq!(cleared, 3);
 
         // First three lines should be empty
-        for i in 0..3 {
-            let y = SENTINEL_MARGIN_TOP + i;
-            let playable_cells = board.rows[y].playable_cells();
+        for playable_cells in board.playable_rows().take(3) {
             for cell in playable_cells {
                 assert_eq!(*cell, Block::Empty);
             }
@@ -360,9 +348,8 @@ mod tests {
 
         // Fill only part of the first line (not all playable cells)
         let y = SENTINEL_MARGIN_TOP;
-        for x in SENTINEL_MARGIN_LEFT..SENTINEL_MARGIN_LEFT + PLAYABLE_WIDTH - 1 {
-            board.rows[y].cells[x] = Block::Piece(PieceKind::I);
-        }
+        board.rows[y].cells[PLAYABLE_X_RANGE][..PLAYABLE_WIDTH - 1]
+            .fill(Block::Piece(PieceKind::I));
         // Leave one cell empty
 
         // Clear lines - should clear nothing
@@ -370,12 +357,11 @@ mod tests {
         assert_eq!(cleared, 0);
 
         // Line should still have data
-        let mut occupied_count = 0;
-        for x in SENTINEL_MARGIN_LEFT..SENTINEL_MARGIN_LEFT + PLAYABLE_WIDTH {
-            if !board.rows[y].cells[x].is_empty() {
-                occupied_count += 1;
-            }
-        }
+        let occupied_count = board.rows[y]
+            .playable_cells()
+            .iter()
+            .filter(|&&cell| !cell.is_empty())
+            .count();
         assert_eq!(occupied_count, PLAYABLE_WIDTH - 1);
     }
 
@@ -384,10 +370,8 @@ mod tests {
         let mut board = BlockBoard::INITIAL;
 
         // Fill the last playable line
-        let y = SENTINEL_MARGIN_TOP + PLAYABLE_HEIGHT - 1;
-        for x in SENTINEL_MARGIN_LEFT..SENTINEL_MARGIN_LEFT + PLAYABLE_WIDTH {
-            board.rows[y].cells[x] = Block::Piece(PieceKind::I);
-        }
+        let y = PLAYABLE_Y_RANGE.end - 1;
+        board.rows[y].cells[PLAYABLE_X_RANGE].fill(Block::Piece(PieceKind::I));
 
         // Clear lines
         let cleared = board.clear_lines();
@@ -405,10 +389,8 @@ mod tests {
         let mut board = BlockBoard::INITIAL;
 
         // Fill all playable lines
-        for y in SENTINEL_MARGIN_TOP..SENTINEL_MARGIN_TOP + PLAYABLE_HEIGHT {
-            for x in SENTINEL_MARGIN_LEFT..SENTINEL_MARGIN_LEFT + PLAYABLE_WIDTH {
-                board.rows[y].cells[x] = Block::Piece(PieceKind::I);
-            }
+        for row in &mut board.rows[PLAYABLE_Y_RANGE] {
+            row.cells[PLAYABLE_X_RANGE].fill(Block::Piece(PieceKind::I));
         }
 
         // Clear lines
@@ -416,8 +398,7 @@ mod tests {
         assert_eq!(cleared, PLAYABLE_HEIGHT);
 
         // All playable lines should now be empty
-        for y in SENTINEL_MARGIN_TOP..SENTINEL_MARGIN_TOP + PLAYABLE_HEIGHT {
-            let playable_cells = board.rows[y].playable_cells();
+        for playable_cells in board.playable_rows() {
             for cell in playable_cells {
                 assert_eq!(*cell, Block::Empty);
             }
@@ -430,19 +411,20 @@ mod tests {
 
         // Fill first playable line
         let y = SENTINEL_MARGIN_TOP;
-        for x in SENTINEL_MARGIN_LEFT..SENTINEL_MARGIN_LEFT + PLAYABLE_WIDTH {
-            board.rows[y].cells[x] = Block::Piece(PieceKind::I);
-        }
+        board.rows[y].cells[PLAYABLE_X_RANGE].fill(Block::Piece(PieceKind::I));
 
         // Clear lines
         board.clear_lines();
 
         // Verify sentinels are still intact
-        for y in SENTINEL_MARGIN_TOP..SENTINEL_MARGIN_TOP + PLAYABLE_HEIGHT {
-            assert_eq!(board.rows[y].cells[0], Block::Wall);
-            assert_eq!(board.rows[y].cells[1], Block::Wall);
-            assert_eq!(board.rows[y].cells[TOTAL_WIDTH - 2], Block::Wall);
-            assert_eq!(board.rows[y].cells[TOTAL_WIDTH - 1], Block::Wall);
+        for row in &board.rows[PLAYABLE_Y_RANGE] {
+            for x in (0..PLAYABLE_X_RANGE.start).chain(PLAYABLE_X_RANGE.end..TOTAL_WIDTH) {
+                assert_eq!(
+                    row.cells[x],
+                    Block::Wall,
+                    "Expected a side sentinel at x={x}"
+                );
+            }
         }
     }
 }

@@ -15,7 +15,7 @@ pub(super) const PIECE_SPAWN_Y: usize = 0;
 // Left sentinel: bits 0-1 (x=0,1)
 const LEFT_SENTINEL_MASK: u16 = 0b11;
 // Right sentinel: bits 12-13 (x=12,13)
-const RIGHT_SENTINEL_MASK: u16 = 0b11 << (SENTINEL_MARGIN_LEFT + PLAYABLE_WIDTH);
+const RIGHT_SENTINEL_MASK: u16 = 0b11 << BitBoard::PLAYABLE_X_RANGE.end;
 // Full sentinel mask (left + right)
 const SENTINEL_MASK: u16 = LEFT_SENTINEL_MASK | RIGHT_SENTINEL_MASK;
 // Full row (all cells occupied)
@@ -81,7 +81,7 @@ impl BitRow {
     /// Iterates over all playable cells in the row, returning their occupied status.
     #[inline]
     pub fn playable_cells(self) -> impl Iterator<Item = bool> {
-        (SENTINEL_MARGIN_LEFT..SENTINEL_MARGIN_LEFT + PLAYABLE_WIDTH).map(move |x| {
+        BitBoard::PLAYABLE_X_RANGE.map(move |x| {
             let bit = 1 << x;
             (self.bits & bit) != 0
         })
@@ -96,7 +96,7 @@ impl BitRow {
     /// [`BlockBoard`]: crate::BlockBoard
     #[inline]
     pub fn occupied_cell_positions(self) -> impl Iterator<Item = usize> {
-        (SENTINEL_MARGIN_LEFT..SENTINEL_MARGIN_LEFT + PLAYABLE_WIDTH).filter(move |x| {
+        BitBoard::PLAYABLE_X_RANGE.filter(move |x| {
             let bit = 1 << x;
             (self.bits & bit) != 0
         })
@@ -208,10 +208,8 @@ impl BitBoard {
     pub const TOTAL_HEIGHT: usize = TOTAL_HEIGHT;
     pub const PLAYABLE_WIDTH: usize = PLAYABLE_WIDTH;
     pub const PLAYABLE_HEIGHT: usize = PLAYABLE_HEIGHT;
-    pub const PLAYABLE_X_RANGE: Range<usize> =
-        SENTINEL_MARGIN_LEFT..(SENTINEL_MARGIN_LEFT + PLAYABLE_WIDTH);
-    pub const PLAYABLE_Y_RANGE: Range<usize> =
-        SENTINEL_MARGIN_TOP..(SENTINEL_MARGIN_TOP + PLAYABLE_HEIGHT);
+    pub const PLAYABLE_X_RANGE: Range<usize> = super::PLAYABLE_X_RANGE;
+    pub const PLAYABLE_Y_RANGE: Range<usize> = super::PLAYABLE_Y_RANGE;
 
     pub const INITIAL: Self = {
         Self {
@@ -255,9 +253,7 @@ impl BitBoard {
 
     /// Iterates over the playable rows.
     pub fn playable_rows(&self) -> impl Iterator<Item = BitRow> + '_ {
-        self.rows[SENTINEL_MARGIN_TOP..][..PLAYABLE_HEIGHT]
-            .iter()
-            .copied()
+        self.rows[Self::PLAYABLE_Y_RANGE].iter().copied()
     }
 
     /// Iterates over all occupied playable cells, returning their coordinates.
@@ -269,7 +265,7 @@ impl BitBoard {
     /// [`BlockBoard`]: crate::BlockBoard
     #[inline]
     pub fn occupied_cell_positions(&self) -> impl Iterator<Item = (usize, usize)> {
-        (SENTINEL_MARGIN_TOP..SENTINEL_MARGIN_TOP + PLAYABLE_HEIGHT)
+        Self::PLAYABLE_Y_RANGE
             .flat_map(move |y| self.rows[y].occupied_cell_positions().map(move |x| (x, y)))
     }
 
@@ -302,7 +298,7 @@ impl BitBoard {
     ///
     /// A line is considered filled when all playable cells are occupied.
     pub fn clear_lines(&mut self) -> usize {
-        let playable_rows = &mut self.rows[SENTINEL_MARGIN_TOP..][..PLAYABLE_HEIGHT];
+        let playable_rows = &mut self.rows[Self::PLAYABLE_Y_RANGE];
         let mut count = 0;
 
         for y in (0..PLAYABLE_HEIGHT).rev() {
@@ -368,17 +364,17 @@ mod tests {
     fn test_initial_board() {
         let board = BitBoard::INITIAL;
 
-        for y in 0..TOTAL_HEIGHT {
+        for (y, row) in board.rows.into_iter().enumerate() {
             for x in 0..TOTAL_WIDTH {
-                let cell = board.rows[y].is_cell_occupied(x);
-                if y >= SENTINEL_MARGIN_TOP + PLAYABLE_HEIGHT {
+                let cell = row.is_cell_occupied(x);
+                if y >= BitBoard::PLAYABLE_Y_RANGE.end {
                     assert!(
                         cell,
                         "Bottom sentinels should be occupied, got {cell:?} at ({x}, {y})",
                     );
                     continue;
                 }
-                if !(SENTINEL_MARGIN_LEFT..SENTINEL_MARGIN_LEFT + PLAYABLE_WIDTH).contains(&x) {
+                if !BitBoard::PLAYABLE_X_RANGE.contains(&x) {
                     assert!(
                         cell,
                         "Side sentinels should be occupied, got {cell:?} at ({x}, {y})",
@@ -429,7 +425,7 @@ mod tests {
         assert!(!row.is_playable_filled());
 
         // Fill all playable cells
-        for x in SENTINEL_MARGIN_LEFT..SENTINEL_MARGIN_LEFT + PLAYABLE_WIDTH {
+        for x in BitBoard::PLAYABLE_X_RANGE {
             row.occupy_cells(x, 0b1);
         }
 
@@ -443,7 +439,7 @@ mod tests {
 
         // Fill the first playable line
         let y = SENTINEL_MARGIN_TOP;
-        for x in SENTINEL_MARGIN_LEFT..SENTINEL_MARGIN_LEFT + PLAYABLE_WIDTH {
+        for x in BitBoard::PLAYABLE_X_RANGE {
             occupy_cell(&mut board, x, y);
         }
 
@@ -458,8 +454,8 @@ mod tests {
         assert_eq!(board.rows[y].bits, SENTINEL_MASK);
 
         // Verify no other lines are filled
-        for y in SENTINEL_MARGIN_TOP..SENTINEL_MARGIN_TOP + PLAYABLE_HEIGHT {
-            assert!(!board.rows[y].is_playable_filled());
+        for row in board.playable_rows() {
+            assert!(!row.is_playable_filled());
         }
     }
 
@@ -468,9 +464,8 @@ mod tests {
         let mut board = BitBoard::INITIAL;
 
         // Fill three consecutive lines
-        for i in 0..3 {
-            let y = SENTINEL_MARGIN_TOP + i;
-            for x in SENTINEL_MARGIN_LEFT..SENTINEL_MARGIN_LEFT + PLAYABLE_WIDTH {
+        for y in (SENTINEL_MARGIN_TOP..).take(3) {
+            for x in BitBoard::PLAYABLE_X_RANGE {
                 occupy_cell(&mut board, x, y);
             }
         }
@@ -480,10 +475,9 @@ mod tests {
         assert_eq!(cleared, 3);
 
         // First three lines should be empty
-        for i in 0..3 {
-            let y = SENTINEL_MARGIN_TOP + i;
-            assert!(!board.rows[y].is_playable_filled());
-            assert_eq!(board.rows[y].bits, SENTINEL_MASK);
+        for row in board.playable_rows().take(3) {
+            assert!(!row.is_playable_filled());
+            assert_eq!(row.bits, SENTINEL_MASK);
         }
 
         // Fourth line should still be empty (not filled before clear)
@@ -497,7 +491,7 @@ mod tests {
 
         // Fill only part of the first line (not all playable cells)
         let y = SENTINEL_MARGIN_TOP;
-        for x in SENTINEL_MARGIN_LEFT..SENTINEL_MARGIN_LEFT + PLAYABLE_WIDTH - 1 {
+        for x in (SENTINEL_MARGIN_LEFT..).take(PLAYABLE_WIDTH - 1) {
             occupy_cell(&mut board, x, y);
         }
         // Leave one cell empty
@@ -507,12 +501,7 @@ mod tests {
         assert_eq!(cleared, 0);
 
         // Line should still have data
-        let mut occupied_count = 0;
-        for x in SENTINEL_MARGIN_LEFT..SENTINEL_MARGIN_LEFT + PLAYABLE_WIDTH {
-            if board.rows[y].is_cell_occupied(x) {
-                occupied_count += 1;
-            }
-        }
+        let occupied_count = board.rows[y].occupied_cell_positions().count();
         assert_eq!(occupied_count, PLAYABLE_WIDTH - 1);
     }
 
@@ -627,9 +616,9 @@ mod tests {
     fn test_clear_lines_bottom_lines() {
         let mut board = BitBoard::INITIAL;
 
-        // Fill the last playable line (line 19, which is SENTINEL_MARGIN_TOP + PLAYABLE_HEIGHT - 1)
-        let y = SENTINEL_MARGIN_TOP + PLAYABLE_HEIGHT - 1;
-        for x in SENTINEL_MARGIN_LEFT..SENTINEL_MARGIN_LEFT + PLAYABLE_WIDTH {
+        // Fill the last playable line
+        let y = BitBoard::PLAYABLE_Y_RANGE.end - 1;
+        for x in BitBoard::PLAYABLE_X_RANGE {
             occupy_cell(&mut board, x, y);
         }
 
@@ -646,9 +635,9 @@ mod tests {
         let mut board = BitBoard::INITIAL;
 
         // Fill all playable lines
-        for y in SENTINEL_MARGIN_TOP..SENTINEL_MARGIN_TOP + PLAYABLE_HEIGHT {
-            for x in SENTINEL_MARGIN_LEFT..SENTINEL_MARGIN_LEFT + PLAYABLE_WIDTH {
-                occupy_cell(&mut board, x, y);
+        for row in &mut board.rows[BitBoard::PLAYABLE_Y_RANGE] {
+            for x in BitBoard::PLAYABLE_X_RANGE {
+                row.occupy_cells(x, 0b1);
             }
         }
 
@@ -657,9 +646,9 @@ mod tests {
         assert_eq!(cleared, PLAYABLE_HEIGHT);
 
         // All playable lines should now be empty
-        for y in SENTINEL_MARGIN_TOP..SENTINEL_MARGIN_TOP + PLAYABLE_HEIGHT {
-            assert!(!board.rows[y].is_playable_filled());
-            assert_eq!(board.rows[y].bits, SENTINEL_MASK);
+        for row in board.playable_rows() {
+            assert!(!row.is_playable_filled());
+            assert_eq!(row.bits, SENTINEL_MASK);
         }
     }
 
@@ -669,7 +658,7 @@ mod tests {
 
         // Fill first playable line
         let y = SENTINEL_MARGIN_TOP;
-        for x in SENTINEL_MARGIN_LEFT..SENTINEL_MARGIN_LEFT + PLAYABLE_WIDTH {
+        for x in BitBoard::PLAYABLE_X_RANGE {
             occupy_cell(&mut board, x, y);
         }
 
@@ -677,14 +666,12 @@ mod tests {
         board.clear_lines();
 
         // Verify sentinels are still intact
-        for y in SENTINEL_MARGIN_TOP..SENTINEL_MARGIN_TOP + PLAYABLE_HEIGHT {
-            // Check left sentinel
-            assert!(board.rows[y].is_cell_occupied(0));
-            assert!(board.rows[y].is_cell_occupied(1));
-
-            // Check right sentinel
-            assert!(board.rows[y].is_cell_occupied(TOTAL_WIDTH - 2));
-            assert!(board.rows[y].is_cell_occupied(TOTAL_WIDTH - 1));
+        for row in board.playable_rows() {
+            for x in (0..BitBoard::PLAYABLE_X_RANGE.start)
+                .chain(BitBoard::PLAYABLE_X_RANGE.end..TOTAL_WIDTH)
+            {
+                assert!(row.is_cell_occupied(x), "Side sentinel at x={x} is empty");
+            }
         }
     }
 }

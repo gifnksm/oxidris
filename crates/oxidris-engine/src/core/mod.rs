@@ -24,6 +24,8 @@
 //! - Y increases downward (rows)
 //! - Piece coordinates are relative to their anchor point
 
+use std::ops::Range;
+
 pub use self::{bit_board::*, block_board::*, piece::*};
 
 pub(crate) mod bit_board;
@@ -53,3 +55,6 @@ const SENTINEL_MARGIN_LEFT: usize = 2;
 
 /// Sentinel margin right of playable area (for boundary detection).
 const SENTINEL_MARGIN_RIGHT: usize = 2;
+
+const PLAYABLE_X_RANGE: Range<usize> = SENTINEL_MARGIN_LEFT..SENTINEL_MARGIN_LEFT + PLAYABLE_WIDTH;
+const PLAYABLE_Y_RANGE: Range<usize> = SENTINEL_MARGIN_TOP..SENTINEL_MARGIN_TOP + PLAYABLE_HEIGHT;

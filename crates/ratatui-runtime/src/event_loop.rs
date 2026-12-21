@@ -60,7 +60,7 @@ impl EventLoop {
     /// Tick interval is unset, and render mode defaults to `OnDirty`.
     pub fn new() -> Self {
         let now = Instant::now();
-        let past_time = now.checked_sub(Duration::from_secs(86400)).unwrap_or(now);
+        let past_time = now.checked_sub(Duration::from_hours(24)).unwrap_or(now);
         Self {
             tick_interval: None,
             render_mode: RenderMode::default(),
