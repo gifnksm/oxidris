@@ -1,3 +1,5 @@
+//! ratatui runtime for oxidris
+
 pub use self::{
     app::App,
     event_loop::RenderMode,

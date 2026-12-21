@@ -1,39 +1,43 @@
 //! Tetris game engine for AI training, evaluation, and human play.
 //!
 //! This crate provides a Tetris-like game engine that supports both human players
-//! and AI agents. It implements core Tetris mechanics with some simplifications that
-//! make it suitable for training, statistical analysis, and gameplay.
+//! and AI agents. It implements core Tetris mechanics with some simplifications
+//! that make it suitable for training, statistical analysis, and gameplay.
 //!
 //! # Architecture
 //!
 //! The crate is organized into two main modules:
 //!
-//! - [`core`] - Core data structures (pieces, board representations)
-//! - [`engine`] - Game logic (field state, session management, piece generation)
+//! * [`core`] - Core data structures (pieces, board representations)
+//! * [`engine`] - Game logic (field state, session management, piece generation)
 //!
 //! # Important Design Decisions
 //!
+//! The engine uses simplified gameplay rules and supports deterministic sessions
+//! for AI evaluation.
+//!
 //! ## Simplified Rotation System
 //!
-//! This engine uses a **simplified rotation system**, not full Super Rotation System (SRS):
+//! This engine uses a **simplified rotation system**, not full Super Rotation
+//! System (SRS):
 //!
-//! - Basic rotation with simple 4-direction wall kicks (up, down, left, right)
-//! - No official SRS kick tables or piece-specific patterns
-//! - No T-spin detection or spin scoring
+//! * Basic rotation with simple 4-direction wall kicks (up, down, left, right)
+//! * No official SRS kick tables or piece-specific patterns
+//! * No T-spin detection or spin scoring
 //!
-//! **Rationale**: The simplified system is consistent and deterministic, reducing the
-//! search space for AI placement evaluation while still allowing most reasonable placements.
-//! This makes it well-suited for training and analysis, though strategies learned here
-//! may not transfer directly to standard Tetris.
+//! **Rationale**: The simplified system is consistent and deterministic, reducing
+//! the search space for AI placement evaluation while still allowing most
+//! reasonable placements. This makes it well-suited for training and analysis,
+//! though strategies learned here may not transfer directly to standard Tetris.
 //!
 //! ## Standard Features
 //!
 //! The following are implemented according to modern Tetris guidelines:
 //!
-//! - ✅ 7-bag piece generation (even distribution, no long droughts)
-//! - ✅ Standard hold system
-//! - ✅ 10×20 board dimensions
-//! - ✅ Standard piece shapes and rotations
+//! * ✅ 7-bag piece generation (even distribution, no long droughts)
+//! * ✅ Standard hold system
+//! * ✅ 10×20 board dimensions
+//! * ✅ Standard piece shapes and rotations
 //!
 //! # Usage
 //!
@@ -80,15 +84,16 @@
 //!
 //! # Implementation Details
 //!
-//! For detailed information about mechanics, simplifications, and implications for both
-//! AI development and gameplay, see the [Engine Implementation documentation](https://docs/architecture/engine/README.md).
+//! For detailed information about mechanics, simplifications, and implications for
+//! both AI development and gameplay, see `docs/architecture/engine/README.md` in
+//! the repository.
 //!
 //! Key topics covered there:
 //!
-//! - Rotation system details and limitations
-//! - What features are simplified vs. standard
-//! - Performance optimizations (bit-board representation)
-//! - Implications for AI training, evaluation, and human play
+//! * Rotation system details and limitations
+//! * What features are simplified vs. standard
+//! * Performance optimizations (bit-board representation)
+//! * Implications for AI training, evaluation, and human play
 
 pub use self::{core::*, engine::*};
 
@@ -97,8 +102,8 @@ pub mod engine;
 
 /// Error indicating a piece collision occurred when setting the falling piece.
 ///
-/// This error is returned when attempting to place a piece in a position that
-/// would overlap with blocks already on the board or exceed board boundaries.
+/// This error is returned when attempting to place a piece in a position that would
+/// overlap with blocks already on the board or exceed board boundaries.
 #[derive(Debug, derive_more::Display, derive_more::Error)]
 #[display("piece colliding when setting falling piece")]
 pub struct PieceCollisionError;
@@ -123,8 +128,8 @@ pub enum HoldError {
 
 /// Error that can occur when completing a piece drop.
 ///
-/// After locking a piece and clearing lines, the next piece must be spawned.
-/// If there is no space for the new piece, the game is over (top-out condition).
+/// After locking a piece and clearing lines, the next piece must be spawned. If
+/// there is no space for the new piece, the game is over (top-out condition).
 #[derive(Debug, derive_more::Display, derive_more::Error)]
 pub enum CompletePieceDropError {
     /// No space to spawn the next piece after completing the drop.

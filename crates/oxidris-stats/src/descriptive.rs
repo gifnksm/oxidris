@@ -1,7 +1,7 @@
 /// Descriptive statistics summarizing a dataset.
 ///
-/// This structure contains common measures of central tendency, dispersion,
-/// and spread for a dataset of `f32` values.
+/// This structure contains common measures of central tendency, dispersion, and
+/// spread for a dataset of `f32` values.
 #[derive(Debug, Clone)]
 pub struct DescriptiveStats {
     /// The minimum value in the dataset.
@@ -27,7 +27,8 @@ impl DescriptiveStats {
     ///
     /// # Arguments
     ///
-    /// * `values` - An iterator over `f32` values. The values will be collected and sorted internally.
+    /// * `values` - An iterator over `f32` values. The values will be collected and
+    ///   sorted internally.
     ///
     /// # Returns
     ///
@@ -57,8 +58,8 @@ impl DescriptiveStats {
 
     /// Computes descriptive statistics from pre-sorted values.
     ///
-    /// This is an optimized version that skips the sorting step.
-    /// Use this when you already have sorted data to avoid unnecessary work.
+    /// This is an optimized version that skips the sorting step. Use this when you
+    /// already have sorted data to avoid unnecessary work.
     ///
     /// # Arguments
     ///

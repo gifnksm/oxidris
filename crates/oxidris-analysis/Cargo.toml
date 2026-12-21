@@ -3,6 +3,9 @@ name = "oxidris-analysis"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+description = "Gameplay data analysis and feature engineering for Oxidris AI training"
+repository.workspace = true
+license.workspace = true
 
 [dependencies]
 derive_more = { workspace = true, features = ["display", "error"] }

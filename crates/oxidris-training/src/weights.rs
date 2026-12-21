@@ -1,51 +1,61 @@
 //! Weight vector operations for genetic algorithm.
 //!
-//! This module provides utility functions for creating, manipulating, and normalizing
-//! weight vectors used in the genetic algorithm training process. These operations are
-//! used by [`genetic::PopulationEvolver`](crate::genetic::PopulationEvolver) to implement
+//! This module provides utility functions for creating, manipulating, and
+//! normalizing weight vectors used in the genetic algorithm training process. These
+//! operations are used by
+//! [`genetic::PopulationEvolver`](crate::genetic::PopulationEvolver) to implement
 //! initialization, crossover, mutation, and normalization steps.
 //!
 //! # Operations
 //!
-//! - **Initialization**: [`random`] generates random weight vectors
-//! - **Crossover**: [`blx_alpha`] implements BLX-α crossover operator
-//! - **Mutation**: [`mutate`] applies Gaussian mutation
-//! - **Normalization**: [`normalize_l1`] performs L1 normalization
+//! * **Initialization**: [`random`] generates random weight vectors
+//! * **Crossover**: [`blx_alpha`] implements BLX-α crossover operator
+//! * **Mutation**: [`mutate`] applies Gaussian mutation
+//! * **Normalization**: [`normalize_l1`] performs L1 normalization
 //!
 //! # Design Decisions
 //!
-//! ## BLX-α Crossover
+//! Crossover explores combinations of parent weights, while normalization keeps
+//! candidate weight scales comparable.
+//!
+//! ## `BLX-α` Crossover
 //!
 //! We use BLX-α (Blend Crossover with alpha parameter) for the following reasons:
 //!
-//! - **Exploration capability**: Unlike uniform crossover, BLX-α can generate offspring
-//!   outside the parent range, enabling discovery of better solutions not present in parents
-//! - **Tunable exploration**: The `alpha` parameter controls range expansion (typical: 0.5)
-//! - **Real-valued optimization**: Designed specifically for continuous parameter spaces
+//! * **Exploration capability**: Unlike uniform crossover, BLX-α can generate
+//!   offspring outside the parent range, enabling discovery of better solutions not
+//!   present in parents
+//! * **Tunable exploration**: The `alpha` parameter controls range expansion
+//!   (typical: 0.5)
+//! * **Real-valued optimization**: Designed specifically for continuous parameter
+//!   spaces
 //!
 //! ## Gaussian Mutation
 //!
 //! Gaussian (normal distribution) mutation provides:
 //!
-//! - **Gradual refinement**: Small changes are more likely than large jumps
-//! - **Tunable strength**: `sigma` controls mutation magnitude
-//! - **Probabilistic application**: `rate` controls how many weights are mutated
+//! * **Gradual refinement**: Small changes are more likely than large jumps
+//! * **Tunable strength**: `sigma` controls mutation magnitude
+//! * **Probabilistic application**: `rate` controls how many weights are mutated
 //!
 //! ## L1 Normalization
 //!
 //! L1 normalization (weights sum to 1.0) provides several benefits:
 //!
-//! - **Scale invariance**: Eliminates redundant solutions differing only by a constant factor
-//! - **Bounded search space**: Constrains the optimization space to a simplex
-//! - **Comparability**: Weights represent relative importance, making them interpretable
+//! * **Scale invariance**: Eliminates redundant solutions differing only by a
+//!   constant factor
+//! * **Bounded search space**: Constrains the optimization space to a simplex
+//! * **Comparability**: Weights represent relative importance, making them
+//!   interpretable
 //!
-//! See [`oxidris_evaluator::session_evaluator`] for how normalized weights are used in
-//! fitness evaluation.
+//! See [`oxidris_evaluator::session_evaluator`] for how normalized weights are used
+//! in fitness evaluation.
 //!
 //! # Related
 //!
-//! - [`genetic`](crate::genetic) module uses these operations to evolve populations
-//! - [`oxidris_evaluator::session_evaluator`] explains weight interpretation and fitness
+//! * [`genetic`](crate::genetic) module uses these operations to evolve populations
+//! * [`oxidris_evaluator::session_evaluator`] explains weight interpretation and
+//!   fitness
 
 use rand::Rng;
 use rand_distr::Normal;
@@ -53,8 +63,8 @@ use rand_distr::Normal;
 /// Creates a weight vector by applying a function to each index.
 ///
 /// This is a generic builder function for constructing weight vectors with custom
-/// initialization logic. It's useful for implementing custom initialization strategies
-/// beyond simple random initialization.
+/// initialization logic. It's useful for implementing custom initialization
+/// strategies beyond simple random initialization.
 ///
 /// # Arguments
 ///
@@ -89,8 +99,8 @@ where
 
 /// Generates a random weight vector with uniform distribution.
 ///
-/// Each weight is independently sampled from the range `[0.0, max_weight]`.
-/// This is used for initial population generation in the genetic algorithm.
+/// Each weight is independently sampled from the range `[0.0, max_weight]`. This is
+/// used for initial population generation in the genetic algorithm.
 ///
 /// # Arguments
 ///
@@ -120,9 +130,9 @@ where
 ///
 /// The `alpha` parameter controls exploration beyond the parent range:
 ///
-/// - `alpha = 0.0`: Offspring strictly between parents (no exploration)
-/// - `alpha = 0.5`: Standard BLX-0.5 (recommended, moderate exploration)
-/// - `alpha > 0.5`: Aggressive exploration (may destabilize convergence)
+/// * `alpha = 0.0`: Offspring strictly between parents (no exploration)
+/// * `alpha = 0.5`: Standard BLX-0.5 (recommended, moderate exploration)
+/// * `alpha > 0.5`: Aggressive exploration (may destabilize convergence)
 ///
 /// # Arguments
 ///
@@ -167,8 +177,8 @@ where
 /// 2. Add perturbation to the weight
 /// 3. Clamp result to `[0.0, max_weight]`
 ///
-/// Gaussian mutation provides gradual refinement with small changes more likely than
-/// large jumps. The standard deviation `sigma` controls mutation strength.
+/// Gaussian mutation provides gradual refinement with small changes more likely
+/// than large jumps. The standard deviation `sigma` controls mutation strength.
 ///
 /// # Arguments
 ///
@@ -182,9 +192,9 @@ where
 ///
 /// Typical configurations from `train_ai.rs`:
 ///
-/// - **Exploration phase**: `sigma = 1.0`, `rate = 0.3` (high variation)
-/// - **Transition phase**: `sigma = 0.5`, `rate = 0.2` (moderate refinement)
-/// - **Convergence phase**: `sigma = 0.1`, `rate = 0.1` (fine-tuning)
+/// * **Exploration phase**: `sigma = 1.0`, `rate = 0.3` (high variation)
+/// * **Transition phase**: `sigma = 0.5`, `rate = 0.2` (moderate refinement)
+/// * **Convergence phase**: `sigma = 0.1`, `rate = 0.1` (fine-tuning)
 pub fn mutate<R>(weights: &mut [f32], sigma: f32, max_weight: f32, rate: f32, rng: &mut R)
 where
     R: Rng + ?Sized,
@@ -199,25 +209,27 @@ where
 
 /// Normalizes a weight vector to sum to 1.0 (L1 normalization).
 ///
-/// This enforces the constraint that weights represent relative importance rather than
-/// absolute magnitudes. After normalization:
+/// This enforces the constraint that weights represent relative importance rather
+/// than absolute magnitudes. After normalization:
 ///
-/// - Each weight represents its proportional contribution
-/// - The search space is constrained to a simplex
-/// - Solutions differing only by a constant multiplier become identical
+/// * Each weight represents its proportional contribution
+/// * The search space is constrained to a simplex
+/// * Solutions differing only by a constant multiplier become identical
 ///
-/// If the sum is zero or negative, weights are left unchanged (to avoid division by zero).
+/// If the sum is zero or negative, weights are left unchanged (to avoid division by
+/// zero).
 ///
 /// # Design Rationale
 ///
 /// L1 normalization provides:
 ///
-/// - **Scale invariance**: Eliminates redundant solutions like `[1, 2, 3]` vs `[2, 4, 6]`
-/// - **Bounded growth**: Prevents unbounded weight magnitudes during evolution
-/// - **Interpretability**: Normalized weights clearly show relative importance
+/// * **Scale invariance**: Eliminates redundant solutions like `[1, 2, 3]` vs
+///   `[2, 4, 6]`
+/// * **Bounded growth**: Prevents unbounded weight magnitudes during evolution
+/// * **Interpretability**: Normalized weights clearly show relative importance
 ///
-/// See [`oxidris_evaluator::session_evaluator`] for how fitness functions use normalized
-/// weights to compare solutions.
+/// See [`oxidris_evaluator::session_evaluator`] for how fitness functions use
+/// normalized weights to compare solutions.
 ///
 /// # Arguments
 ///

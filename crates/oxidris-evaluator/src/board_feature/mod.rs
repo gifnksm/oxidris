@@ -1,57 +1,68 @@
 //! Board evaluation features for Tetris.
 //!
-//! This module provides the feature system for evaluating Tetris board states. Each feature
-//! produces a normalized score in \[0.0, 1.0\], where higher is always better (negative features
-//! are inverted via [`FeatureSignal::Negative`]).
+//! This module provides the feature system for evaluating Tetris board states. Each
+//! feature produces a normalized score in \[0.0, 1.0\], where higher is always
+//! better (negative features are inverted via [`FeatureSignal::Negative`]).
 //!
 //! # Feature Architecture
 //!
 //! The feature system separates concerns into two layers:
 //!
-//! ## Feature Sources ([`source`] module)
+//! ## Feature Sources ([`source`] Module)
 //!
-//! Feature sources extract raw measurements from board states and are categorized by what they measure:
+//! Feature sources extract raw measurements from board states and are categorized
+//! by what they measure:
 //!
 //! **Survival Features** - Directly affect game termination:
-//! - [`source::NumHoles`] - Count of covered empty cells
-//! - [`source::SumOfHoleDepth`] - Cumulative depth of buried holes
-//! - [`source::MaxHeight`] - Tallest column height
-//! - [`source::CenterColumnMaxHeight`] - Tallest among center 4 columns
-//! - [`source::TotalHeight`] - Sum of all column heights
+//!
+//! * [`source::NumHoles`] - Count of covered empty cells
+//! * [`source::SumOfHoleDepth`] - Cumulative depth of buried holes
+//! * [`source::MaxHeight`] - Tallest column height
+//! * [`source::CenterColumnMaxHeight`] - Tallest among center 4 columns
+//! * [`source::TotalHeight`] - Sum of all column heights
 //!
 //! **Structure Features** - Affect placement flexibility:
-//! - [`source::SurfaceBumpiness`] - Height variation between adjacent columns (first-order)
-//! - [`source::SurfaceRoughness`] - Local surface curvature (second-order)
-//! - [`source::RowTransitions`] - Horizontal fragmentation
-//! - [`source::ColumnTransitions`] - Vertical fragmentation
-//! - [`source::SumOfWellDepth`] - Cumulative well depth
+//!
+//! * [`source::SurfaceBumpiness`] - Height variation between adjacent columns
+//!   (first-order)
+//! * [`source::SurfaceRoughness`] - Local surface curvature (second-order)
+//! * [`source::RowTransitions`] - Horizontal fragmentation
+//! * [`source::ColumnTransitions`] - Vertical fragmentation
+//! * [`source::SumOfWellDepth`] - Cumulative well depth
 //!
 //! **Score Features** - Directly contribute to game score:
-//! - [`source::NumClearedLines`] - Lines cleared by placement
-//! - [`source::EdgeIWellDepth`] - I-piece well quality at board edges
+//!
+//! * [`source::NumClearedLines`] - Lines cleared by placement
+//! * [`source::EdgeIWellDepth`] - I-piece well quality at board edges
 //!
 //! ## Feature Types
 //!
-//! Feature sources are wrapped by feature types that provide transformation and normalization:
+//! Feature sources are wrapped by feature types that provide transformation and
+//! normalization:
 //!
-//! - [`transform::RawTransform`] - Linear transformation with percentile-based normalization
-//! - [`transform::LineClearBonus`] - Discrete bonus mapping for line clears
-//! - [`transform::IWellReward`] - Triangular reward for optimal I-well depth
+//! * [`transform::RawTransform`] - Linear transformation with percentile-based
+//!   normalization
+//! * [`transform::LineClearBonus`] - Discrete bonus mapping for line clears
+//! * [`transform::IWellReward`] - Triangular reward for optimal I-well depth
 //!
 //! # Feature Processing Pipeline
 //!
 //! Each feature processes board states through three steps:
 //!
-//! 1. **Extract Raw** - [`BoardFeatureSource::extract_raw()`] extracts the raw measurement
-//! 2. **Transform** - [`BoardFeature::transform()`] converts raw value to meaningful representation
+//! 1. **Extract Raw** - [`BoardFeatureSource::extract_raw()`] extracts the raw
+//!    measurement
+//! 2. **Transform** - [`BoardFeature::transform()`] converts raw value to
+//!    meaningful representation
 //! 3. **Normalize** - [`BoardFeature::normalize()`] scales to \[0.0, 1.0\]
 //!
 //! See [`BoardFeature::compute_feature_value()`] for the complete pipeline.
 //!
 //! # Trait Overview
 //!
-//! - [`BoardFeatureSource`] - Extracts raw values from board states (implemented by source types)
-//! - [`BoardFeature`] - Complete feature computation including transform and normalize (implemented by feature types)
+//! * [`BoardFeatureSource`] - Extracts raw values from board states (implemented by
+//!   source types)
+//! * [`BoardFeature`] - Complete feature computation including transform and
+//!   normalize (implemented by feature types)
 
 use std::fmt;
 

@@ -1,7 +1,8 @@
 //! Offline data analysis and feature engineering for Tetris AI training
 //!
 //! This crate provides tools for analyzing gameplay sessions, computing feature
-//! statistics, and building runtime-parameterized features for the evaluator system.
+//! statistics, and building runtime-parameterized features for the evaluator
+//! system.
 //!
 //! # Overview
 //!
@@ -11,39 +12,53 @@
 //!
 //! Build data-driven normalized features from training data:
 //!
-//! 1. **Load Session Data** ([`session::SessionCollection`]): Load recorded gameplay sessions
-//! 2. **Extract Raw Samples** ([`sample::RawBoardSample`]): Extract raw feature values
-//! 3. **Compute Statistics** ([`statistics::RawFeatureStatistics`]): Analyze distributions
-//! 4. **Generate Parameters** ([`normalization::BoardFeatureNormalizationParamCollection`]):
-//!    Compute normalization ranges from percentiles
-//! 5. **Build Features** ([`feature_builder::FeatureBuilder`]): Construct runtime-parameterized features
+//! 1. **Load Session Data** ([`session::SessionCollection`]): Load recorded
+//!    gameplay sessions
+//! 2. **Extract Raw Samples** ([`sample::RawBoardSample`]): Extract raw feature
+//!    values
+//! 3. **Compute Statistics** ([`statistics::RawFeatureStatistics`]): Analyze
+//!    distributions
+//! 4. **Generate Parameters**
+//!    ([`normalization::BoardFeatureNormalizationParamCollection`]): Compute
+//!    normalization ranges from percentiles
+//! 5. **Build Features** ([`feature_builder::FeatureBuilder`]): Construct
+//!    runtime-parameterized features
 //!
 //! ## Statistical Analysis Workflow
 //!
 //! Analyze feature distributions and select representative samples:
 //!
-//! 1. **Sample Collection** ([`sample::BoardSample`]): Extract and compute feature values
-//! 2. **Statistical Analysis** ([`statistics::BoardFeatureStatistics`]): Compute distributions,
-//!    percentiles, and histograms
-//! 3. **Efficient Indexing** ([`index::BoardIndex`]): Build sorted indices for fast queries
+//! 1. **Sample Collection** ([`sample::BoardSample`]): Extract and compute feature
+//!    values
+//! 2. **Statistical Analysis** ([`statistics::BoardFeatureStatistics`]): Compute
+//!    distributions, percentiles, and histograms
+//! 3. **Efficient Indexing** ([`index::BoardIndex`]): Build sorted indices for fast
+//!    queries
 //!
 //! ## Survival Analysis Workflow
 //!
 //! Handle right-censored training data using Kaplan-Meier estimation:
 //!
-//! 1. **Load Session Data** ([`session::SessionCollection`]): Load gameplay sessions
-//! 2. **Group by Feature** ([`survival::SurvivalStatsMap`]): Collect survival times per feature value
-//! 3. **Kaplan-Meier Analysis**: Compute unbiased survival curves from censored data
+//! 1. **Load Session Data** ([`session::SessionCollection`]): Load gameplay
+//!    sessions
+//! 2. **Group by Feature** ([`survival::SurvivalStatsMap`]): Collect survival times
+//!    per feature value
+//! 3. **Kaplan-Meier Analysis**: Compute unbiased survival curves from censored
+//!    data
 //!
 //! # Primary Use Cases
 //!
-//! - **Feature Engineering**: Build data-driven normalized features for AI training
-//! - **Distribution Analysis**: Understand feature characteristics and relationships
-//! - **Survival Analysis**: Handle right-censored training data with KM estimation
-//! - **Data Quality**: Outlier detection and validation
-//! - **Visualization**: Sample selection for training data inspection
+//! * **Feature Engineering**: Build data-driven normalized features for AI training
+//! * **Distribution Analysis**: Understand feature characteristics and
+//!   relationships
+//! * **Survival Analysis**: Handle right-censored training data with KM estimation
+//! * **Data Quality**: Outlier detection and validation
+//! * **Visualization**: Sample selection for training data inspection
 //!
 //! # Examples
+//!
+//! Start with normalization parameters to build evaluator features, or extract raw
+//! samples to compute those parameters from gameplay.
 //!
 //! ## Building Runtime-Parameterized Features
 //!

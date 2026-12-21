@@ -11,14 +11,16 @@ use crate::{
 
 /// Linear normalized feature with percentile-based normalization.
 ///
-/// This is the standard feature type that applies linear transformation and percentile-based
-/// normalization to raw values extracted from board states. Most features use this type.
+/// This is the standard feature type that applies linear transformation and
+/// percentile-based normalization to raw values extracted from board states. Most
+/// features use this type.
 ///
 /// # Transform
 ///
 /// Linear transformation: `transformed = raw as f32`
 ///
-/// This simple transformation preserves the raw measurement scale but as a floating-point value.
+/// This simple transformation preserves the raw measurement scale but as a
+/// floating-point value.
 ///
 /// # Normalization
 ///
@@ -31,23 +33,25 @@ use crate::{
 ///     normalized = 1.0 - normalized
 /// ```
 ///
-/// Where `min` and `max` are typically percentiles (P05-P95 or P75-P95) computed from
-/// actual gameplay data.
+/// Where `min` and `max` are typically percentiles (P05-P95 or P75-P95) computed
+/// from actual gameplay data.
 ///
-/// **Negative signal**: For features where lower raw values are better (e.g., holes, height),
-/// the normalized value is inverted so that higher normalized scores are always better.
+/// **Negative signal**: For features where lower raw values are better (e.g.,
+/// holes, height), the normalized value is inverted so that higher normalized
+/// scores are always better.
 ///
 /// # Normalization Ranges
 ///
 /// Two common ranges are used:
 ///
-/// - **P05-P95**: Smooth penalties/rewards across the full observed range
-///   - Provides continuous feedback throughout the game
-///   - Used for general board quality metrics (e.g., `num_holes`, `surface_bumpiness`)
-///
-/// - **P75-P95**: Thresholded penalties/rewards for dangerous states
-///   - Ignores safe values (below P75), only penalizes high-risk scenarios
-///   - Used for critical metrics (e.g., `max_height_raw_risk`, `sum_of_well_depth_raw_risk`)
+/// * **P05-P95**: Smooth penalties/rewards across the full observed range
+///   * Provides continuous feedback throughout the game
+///   * Used for general board quality metrics (e.g., `num_holes`,
+///     `surface_bumpiness`)
+/// * **P75-P95**: Thresholded penalties/rewards for dangerous states
+///   * Ignores safe values (below P75), only penalizes high-risk scenarios
+///   * Used for critical metrics (e.g., `max_height_raw_risk`,
+///     `sum_of_well_depth_raw_risk`)
 ///
 /// # Example
 ///

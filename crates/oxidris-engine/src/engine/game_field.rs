@@ -12,16 +12,17 @@ use crate::{
 /// Single-turn game state for Tetris.
 ///
 /// `GameField` represents the state of a Tetris game at a specific point in time,
-/// including the board, the currently falling piece, and the piece queue/hold system.
+/// including the board, the currently falling piece, and the piece queue/hold
+/// system.
 ///
 /// This is a low-level API for direct state manipulation. For turn-based gameplay
 /// with statistics tracking, use [`GameSession`](super::GameSession).
 ///
 /// # Structure
 ///
-/// - **Board**: 10×20 playable area with piece blocks
-/// - **Falling piece**: Currently active piece that can be moved/rotated
-/// - **Piece buffer**: 7-bag piece generator with hold system
+/// * **Board**: 10×20 playable area with piece blocks
+/// * **Falling piece**: Currently active piece that can be moved/rotated
+/// * **Piece buffer**: 7-bag piece generator with hold system
 ///
 /// # Example
 ///
@@ -54,8 +55,8 @@ impl Default for GameField {
 impl GameField {
     /// Creates a new game field with an empty board and first piece spawned.
     ///
-    /// The piece buffer is initialized with a random seed, and the first piece
-    /// is drawn from the 7-bag system. For deterministic piece generation, use
+    /// The piece buffer is initialized with a random seed, and the first piece is drawn
+    /// from the 7-bag system. For deterministic piece generation, use
     /// [`Self::with_seed`] instead.
     #[must_use]
     pub fn new() -> Self {
@@ -106,8 +107,8 @@ impl GameField {
     ///
     /// # Safety
     ///
-    /// Caller must ensure the piece does not collide with the board.
-    /// Use [`set_falling_piece`](Self::set_falling_piece) for safe manipulation.
+    /// Caller must ensure the piece does not collide with the board. Use
+    /// [`set_falling_piece`](Self::set_falling_piece) for safe manipulation.
     pub fn set_falling_piece_unchecked(&mut self, piece: Piece) {
         self.falling_piece = piece;
     }
@@ -138,19 +139,21 @@ impl GameField {
         !self.board.is_colliding(Piece::new(piece))
     }
 
-    /// Returns what the falling piece would be after a hold operation, without executing it.
+    /// Returns what the falling piece would be after a hold operation, without
+    /// executing it.
     #[must_use]
     pub fn peek_falling_piece_after_hold(&self) -> Piece {
         Piece::new(self.piece_buffer.peek_hold_result())
     }
 
-    /// Attempts to hold the current piece and swap it with the held piece (or next piece).
+    /// Attempts to hold the current piece and swap it with the held piece (or next
+    /// piece).
     ///
     /// # Behavior
     ///
-    /// - If a piece is already held, swaps current piece with held piece
-    /// - If no piece is held, stores current piece and draws from next queue
-    /// - New piece spawns at standard spawn position
+    /// * If a piece is already held, swaps current piece with held piece
+    /// * If no piece is held, stores current piece and draws from next queue
+    /// * New piece spawns at standard spawn position
     ///
     /// # Errors
     ///
@@ -166,7 +169,8 @@ impl GameField {
         Ok(())
     }
 
-    /// Completes the current piece placement: locks piece, clears lines, spawns next piece.
+    /// Completes the current piece placement: locks piece, clears lines, spawns next
+    /// piece.
     ///
     /// This is called after the piece has been moved to its final position (typically
     /// after a hard drop). The sequence is:
@@ -178,9 +182,10 @@ impl GameField {
     /// # Returns
     ///
     /// A tuple of:
-    /// - Number of lines cleared (0-4)
-    /// - `Ok(())` if the next piece spawned successfully
-    /// - `Err(CompletePieceDropError::NewPieceCollision)` if game over (top-out)
+    ///
+    /// * Number of lines cleared (0-4)
+    /// * `Ok(())` if the next piece spawned successfully
+    /// * `Err(CompletePieceDropError::NewPieceCollision)` if game over (top-out)
     pub fn complete_piece_drop(&mut self) -> (usize, Result<(), CompletePieceDropError>) {
         self.board.fill_piece(self.falling_piece);
         let cleared_lines = self.board.clear_lines();

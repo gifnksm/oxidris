@@ -1,42 +1,44 @@
 //! Turn evaluation: selecting the best piece placement for the current turn.
 //!
-//! This module implements the second level of the evaluator architecture: choosing which
-//! placement to make for the current game turn by evaluating all possible options and
-//! selecting the one with the highest score.
+//! This module implements the second level of the evaluator architecture: choosing
+//! which placement to make for the current game turn by evaluating all possible
+//! options and selecting the one with the highest score.
 //!
 //! # How It Works
 //!
 //! Turn evaluation follows these steps:
 //!
-//! 1. **Enumerate Placements** - Generate all valid placements for current and hold pieces
+//! 1. **Enumerate Placements** - Generate all valid placements for current and hold
+//!    pieces
 //! 2. **Score Each Placement** - Use placement evaluator to score each option
 //! 3. **Select Best** - Choose the placement with the highest score
 //!
 //! # Turn Plan
 //!
 //! A [`TurnPlan`] specifies the complete action for a turn:
-//! - Whether to use hold (swap current piece with held piece)
-//! - Final piece placement (position and rotation)
+//!
+//! * Whether to use hold (swap current piece with held piece)
+//! * Final piece placement (position and rotation)
 //!
 //! The turn evaluator considers both the current falling piece and the hold piece,
 //! evaluating all valid placements for each.
 //!
 //! # Design: Greedy One-Step Lookahead
 //!
-//! The [`TurnEvaluator`] uses a greedy approach: it only looks at the immediate next
-//! placement, not future turns. This makes it fast but potentially suboptimal for
-//! multi-step strategies.
+//! The [`TurnEvaluator`] uses a greedy approach: it only looks at the immediate
+//! next placement, not future turns. This makes it fast but potentially suboptimal
+//! for multi-step strategies.
 //!
 //! **Advantages:**
 //!
-//! - Very fast (evaluates ~100-200 placements per turn)
-//! - No exponential search space
-//! - Good enough for most gameplay
+//! * Very fast (evaluates ~100-200 placements per turn)
+//! * No exponential search space
+//! * Good enough for most gameplay
 //!
 //! **Limitations:**
 //!
-//! - No multi-turn planning (e.g., setting up T-spins or back-to-back Tetrises)
-//! - Purely reactive, not strategic
+//! * No multi-turn planning (e.g., setting up T-spins or back-to-back Tetrises)
+//! * Purely reactive, not strategic
 //!
 //! # Usage
 //!
@@ -70,8 +72,8 @@ use crate::{placement_analysis::PlacementAnalysis, placement_evaluator::Placemen
 
 /// Statistics tracking for game sessions.
 ///
-/// This trait allows different statistics to be collected during gameplay,
-/// used by session evaluators to compute fitness scores during training.
+/// This trait allows different statistics to be collected during gameplay, used by
+/// session evaluators to compute fitness scores during training.
 pub trait SessionStats: Sized {
     /// Creates a new statistics tracker.
     fn new() -> Self;
@@ -145,8 +147,8 @@ impl TurnPlan {
 
 /// Evaluates and selects the best placement for the current turn.
 ///
-/// Uses a placement evaluator to score all possible placements and selects
-/// the one with the highest score.
+/// Uses a placement evaluator to score all possible placements and selects the one
+/// with the highest score.
 #[derive(Debug)]
 pub struct TurnEvaluator<'a> {
     placement_evaluator: Box<dyn PlacementEvaluator + 'a>,
@@ -163,14 +165,16 @@ impl<'a> TurnEvaluator<'a> {
 
     /// Selects the best turn for the current game state.
     ///
-    /// Evaluates all possible placements (with and without hold) and returns
-    /// the one with the highest score according to the placement evaluator.
+    /// Evaluates all possible placements (with and without hold) and returns the one
+    /// with the highest score according to the placement evaluator.
     ///
     /// # Arguments
+    ///
     /// * `field` - Current game field state
     /// * `hold_available` - Whether hold is available for this turn
     ///
     /// # Returns
+    ///
     /// `Some((turn_plan, analysis))` if a valid placement exists, `None` if game over
     #[must_use]
     pub fn select_best_turn(

@@ -7,8 +7,8 @@ use crate::sample::{BoardSample, RawBoardSample};
 
 /// Statistical summary for raw feature values only
 ///
-/// Contains statistics computed from raw feature values extracted
-/// by `BoardFeatureSource`, without any transformation or normalization.
+/// Contains statistics computed from raw feature values extracted by
+/// `BoardFeatureSource`, without any transformation or normalization.
 #[derive(Debug, Clone)]
 pub struct RawFeatureStatistics {
     /// Statistics for raw feature values
@@ -62,22 +62,23 @@ impl RawFeatureStatistics {
 
 /// Statistical summary of a feature across multiple board samples
 ///
-/// Contains comprehensive statistics (mean, percentiles, histogram, etc.)
-/// computed separately for raw, transformed, and normalized feature values.
-/// This enables analysis of feature distributions at each processing stage.
+/// Contains comprehensive statistics (mean, percentiles, histogram, etc.) computed
+/// separately for raw, transformed, and normalized feature values. This enables
+/// analysis of feature distributions at each processing stage.
 ///
 /// # Statistics Included
 ///
 /// For each value type (raw, transformed, normalized):
-/// - Mean, standard deviation
-/// - Percentiles (P1, P5, P10, P25, P50, P75, P90, P95, P99)
-/// - Histogram with configurable bins
+///
+/// * Mean, standard deviation
+/// * Percentiles (P1, P5, P10, P25, P50, P75, P90, P95, P99)
+/// * Histogram with configurable bins
 ///
 /// # Use Cases
 ///
-/// - Feature normalization parameter tuning
-/// - Distribution analysis for feature engineering
-/// - Outlier detection and data quality checks
+/// * Feature normalization parameter tuning
+/// * Distribution analysis for feature engineering
+/// * Outlier detection and data quality checks
 ///
 /// # Examples
 ///
@@ -111,8 +112,8 @@ pub struct BoardFeatureStatistics {
 impl BoardFeatureStatistics {
     /// Compute statistics from a feature value iterator
     ///
-    /// Calculates comprehensive statistics (percentiles, histogram, etc.)
-    /// for raw, transformed, and normalized values of a single feature.
+    /// Calculates comprehensive statistics (percentiles, histogram, etc.) for raw,
+    /// transformed, and normalized values of a single feature.
     ///
     /// # Arguments
     ///
@@ -179,8 +180,8 @@ impl BoardFeatureStatistics {
 
     /// Compute statistics for all features across board samples
     ///
-    /// Returns one statistics object per feature, computed from
-    /// the feature vectors of all board samples.
+    /// Returns one statistics object per feature, computed from the feature vectors of
+    /// all board samples.
     ///
     /// # Arguments
     ///

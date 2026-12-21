@@ -9,8 +9,10 @@
 //!
 //! 1. Extract raw feature values from sessions using [`BoxedBoardFeatureSource`]
 //! 2. Compute statistics (percentiles) using [`RawFeatureStatistics`]
-//! 3. Build normalization parameters using [`BoardFeatureNormalizationParamCollection`]
-//! 4. Use parameters to construct features with [`FeatureBuilder`](crate::feature_builder::FeatureBuilder)
+//! 3. Build normalization parameters using
+//!    [`BoardFeatureNormalizationParamCollection`]
+//! 4. Use parameters to construct features with
+//!    [`FeatureBuilder`](crate::feature_builder::FeatureBuilder)
 //!
 //! # Example
 //!
@@ -53,8 +55,8 @@ use crate::{statistics::RawFeatureStatistics, survival::SurvivalStatsMap};
 
 /// Collection of normalization parameters for all feature sources
 ///
-/// Maps feature source IDs to their respective normalization parameters.
-/// Used by [`FeatureBuilder`](crate::feature_builder::FeatureBuilder) to construct features
+/// Maps feature source IDs to their respective normalization parameters. Used by
+/// [`FeatureBuilder`](crate::feature_builder::FeatureBuilder) to construct features
 /// with runtime-computed normalization ranges.
 #[derive(Debug, Clone)]
 pub struct BoardFeatureNormalizationParamCollection {
@@ -64,8 +66,8 @@ pub struct BoardFeatureNormalizationParamCollection {
 
 /// Normalization parameters for a single feature source
 ///
-/// Contains percentile values used to determine normalization ranges
-/// (e.g., P05-P95 for penalties, P75-P95 for risks).
+/// Contains percentile values used to determine normalization ranges (e.g., P05-P95
+/// for penalties, P75-P95 for risks).
 #[derive(Debug, Clone)]
 pub struct BoardFeatureNormalizationParam {
     /// Percentile distribution of raw feature values
@@ -78,9 +80,9 @@ pub struct BoardFeatureNormalizationParam {
 ///
 /// Contains commonly used percentiles for normalization:
 ///
-/// - P05, P95: Used for penalty features (full range)
-/// - P75, P95: Used for risk features (threshold-based)
-/// - P50: Median value (for reference)
+/// * P05, P95: Used for penalty features (full range)
+/// * P75, P95: Used for risk features (threshold-based)
+/// * P50: Median value (for reference)
 #[derive(Debug, Clone)]
 pub struct ValuePercentiles {
     pub p01: f32,
@@ -96,8 +98,8 @@ pub struct ValuePercentiles {
 
 /// Survival table for table-based feature transformations
 ///
-/// Contains a lookup table mapping feature values to their Kaplan-Meier
-/// median survival times, along with normalization parameters.
+/// Contains a lookup table mapping feature values to their Kaplan-Meier median
+/// survival times, along with normalization parameters.
 ///
 /// # Table Coverage
 ///
@@ -208,9 +210,9 @@ impl ValuePercentiles {
 impl SurvivalTable {
     /// Create a survival table from survival statistics
     ///
-    /// Builds a lookup table mapping feature values to their Kaplan-Meier
-    /// median survival times. The table covers the P05-P95 range of feature
-    /// values, with linear interpolation for values without direct KM estimates.
+    /// Builds a lookup table mapping feature values to their Kaplan-Meier median
+    /// survival times. The table covers the P05-P95 range of feature values, with
+    /// linear interpolation for values without direct KM estimates.
     ///
     /// # Arguments
     ///
@@ -224,13 +226,14 @@ impl SurvivalTable {
     ///
     /// 1. Find P05 and P95 feature values to define table range
     /// 2. For each value in [P05, P95]:
-    ///    - Use KM median if available
-    ///    - Otherwise, linearly interpolate between nearest values with KM medians
+    ///    * Use KM median if available
+    ///    * Otherwise, linearly interpolate between nearest values with KM medians
     /// 3. Compute `normalize_min/max` from table values
     ///
     /// # Panics
     ///
-    /// Panics if `survival_stats` is empty or lacks sufficient data for percentile calculation
+    /// Panics if `survival_stats` is empty or lacks sufficient data for percentile
+    /// calculation
     #[expect(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
     #[must_use]
     pub fn from_survival_stats(survival_stats: &SurvivalStatsMap<u32>) -> Self {

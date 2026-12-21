@@ -1,7 +1,7 @@
 //! Survival analysis table display
 //!
-//! This module provides functions for displaying survival statistics
-//! in a consistent tabular format.
+//! This module provides functions for displaying survival statistics in a
+//! consistent tabular format.
 
 use std::fmt::Write as _;
 
@@ -35,6 +35,7 @@ impl<'a> SurvivalTableRow<'a> {
 /// Print table header
 ///
 /// # Arguments
+///
 /// * `label_col` - Name of the label column (e.g., "Value", "Phase", "Evaluator")
 /// * `include_km` - Whether to include KM columns (Median(KM), KM vs All)
 fn print_survival_table_header(label_col: &str, include_km: bool) {
@@ -62,6 +63,7 @@ fn print_survival_table_separator(include_km: bool) {
 /// Print a single table row
 ///
 /// # Arguments
+///
 /// * `row` - The row data to print
 /// * `include_km` - Whether to include KM columns
 #[expect(clippy::cast_precision_loss)]
@@ -112,6 +114,7 @@ fn print_survival_table_row(row: &SurvivalTableRow, include_km: bool) {
 /// Print a formatted survival statistics table
 ///
 /// # Arguments
+///
 /// * `label_col` - Name of the label column
 /// * `rows` - Vec of table rows
 /// * `include_km` - Whether to include KM columns

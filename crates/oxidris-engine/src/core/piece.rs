@@ -9,13 +9,14 @@ use super::bit_board::{BitBoard, PIECE_SPAWN_X, PIECE_SPAWN_Y};
 /// A Tetris piece (tetromino) with position, rotation, and type.
 ///
 /// This represents a piece at a specific location and orientation on the board.
-/// Pieces are immutable - movement and rotation operations return new `Piece` instances.
+/// Pieces are immutable - movement and rotation operations return new `Piece`
+/// instances.
 ///
 /// # Coordinate System
 ///
-/// - Position is relative to the top-left of the board
-/// - Rotation is tracked as 0° (spawn), 90° right, 180°, or 270° right
-/// - Each piece type has a 4×4 bounding box that rotates
+/// * Position is relative to the top-left of the board
+/// * Rotation is tracked as 0° (spawn), 90° right, 180°, or 270° right
+/// * Each piece type has a 4×4 bounding box that rotates
 ///
 /// # Example
 ///
@@ -276,16 +277,17 @@ impl Piece {
 
 /// Attempts simplified wall kick after a failed rotation.
 ///
-/// This is **not** a full Super Rotation System (SRS) implementation. Instead, it tries
-/// 4 simple offsets in order: up, right, down, left. The first valid position is returned.
+/// This is **not** a full Super Rotation System (SRS) implementation. Instead, it
+/// tries 4 simple offsets in order: up, right, down, left. The first valid position
+/// is returned.
 ///
 /// # Differences from Standard SRS
 ///
-/// - No official kick tables (5 test positions per rotation state)
-/// - No piece-specific patterns (I-piece vs. other pieces)
-/// - No rotation state-aware offsets
+/// * No official kick tables (5 test positions per rotation state)
+/// * No piece-specific patterns (I-piece vs. other pieces)
+/// * No rotation state-aware offsets
 ///
-/// See [Engine Implementation Notes](../../../docs/architecture/engine/README.md) for details.
+/// See `docs/architecture/engine/README.md` in the repository for details.
 ///
 /// # Arguments
 ///
@@ -307,15 +309,15 @@ fn super_rotation(board: &BitBoard, piece: Piece) -> Option<Piece> {
 
 /// Position of a piece on the board.
 ///
-/// Coordinates are stored as `u8` for compactness and represent the anchor point
-/// of the piece within its 4×4 bounding box.
+/// Coordinates are stored as `u8` for compactness and represent the anchor point of
+/// the piece within its 4×4 bounding box.
 ///
 /// # Coordinate System
 ///
-/// - (0, 0) is at the top-left of the playable area
-/// - X increases rightward (columns)
-/// - Y increases downward (rows)
-/// - Includes sentinel margins for boundary checking
+/// * (0, 0) is at the top-left of the playable area
+/// * X increases rightward (columns)
+/// * Y increases downward (rows)
+/// * Includes sentinel margins for boundary checking
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 pub struct PiecePosition {
     x: u8,
@@ -384,10 +386,10 @@ impl PiecePosition {
 ///
 /// Represents one of four rotation states:
 ///
-/// - `0`: 0° (spawn orientation)
-/// - `1`: 90° clockwise
-/// - `2`: 180°
-/// - `3`: 270° clockwise (90° counterclockwise)
+/// * `0`: 0° (spawn orientation)
+/// * `1`: 90° clockwise
+/// * `2`: 180°
+/// * `3`: 270° clockwise (90° counterclockwise)
 ///
 /// Rotation operations wrap around modulo 4.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
@@ -547,8 +549,8 @@ impl PieceKind {
 
 /// Bitboard representation of a piece within its 4×4 bounding box.
 ///
-/// Each element is a 16-bit integer representing 4 rows of 4 bits each.
-/// Used for efficient collision detection with the board's bitboard representation.
+/// Each element is a 16-bit integer representing 4 rows of 4 bits each. Used for
+/// efficient collision detection with the board's bitboard representation.
 pub(crate) type PieceMask = [u16; 4];
 
 /// Generates all 4 rotation states of a piece mask by rotating 90° clockwise.

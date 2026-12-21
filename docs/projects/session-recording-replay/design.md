@@ -1,22 +1,29 @@
-# Recording and In-Game Replay - Design Documentation
+# Recording and in-Game Replay - Design Documentation
 
-This document describes the detailed design decisions, data structures, and architecture for the session recording and replay functionality.
+This document describes the detailed design decisions, data structures, and
+architecture for the session recording and replay functionality.
 
-- **Document type**: Design Documentation
-- **Purpose**: Detailed technical design for recording and replay implementation
-- **Audience**: Developers, AI assistants implementing the features
-- **When to read**: Before implementing any recording/replay functionality
-- **Prerequisites**: [Project Overview](README.md), [Architecture Overview](../../architecture/README.md)
-- **Related documents**: [Roadmap](roadmap.md)
+* **Document type**: Design Documentation
+* **Purpose**: Detailed technical design for recording and replay implementation
+* **Audience**: Developers, AI assistants implementing the features
+* **When to read**: Before implementing any recording/replay functionality
+* **Prerequisites**: [Project Overview](README.md),
+  [Architecture Overview](../../architecture/README.md)
+* **Related documents**: [Roadmap](roadmap.md)
 
 ## Design Principles
 
-1. **Memory Efficiency**: Use ring buffer to limit memory usage regardless of game length
-2. **Compatibility**: Reuse existing `SessionData` type for consistency with analysis tools
+1. **Memory Efficiency**: Use ring buffer to limit memory usage regardless of
+   game length
+2. **Compatibility**: Reuse existing `SessionData` type for consistency with
+   analysis tools
 3. **Simplicity**: Record only essential data; compute derived values on-demand
 4. **Non-Intrusive**: Recording should not affect gameplay performance
 
 ## Data Structures
+
+Recorded session types represent the data saved to disk, while runtime types
+collect and manage gameplay history.
 
 ### Module Organization
 
@@ -28,10 +35,10 @@ oxidris-cli/src/
 
 **Design Rationale:**
 
-- `RecordedSession` is CLI-specific (recording/replay functionality)
-- `SessionData` (in oxidris-analysis) is training-specific and not reused here
-- Recording uses its own `TurnRecord` type which includes `hold_used` field
-- Avoids unnecessary dependency on analysis crate
+* `RecordedSession` is CLI-specific (recording/replay functionality)
+* `SessionData` (in oxidris-analysis) is training-specific and not reused here
+* Recording uses its own `TurnRecord` type which includes `hold_used` field
+* Avoids unnecessary dependency on analysis crate
 
 ### RecordedSession
 
@@ -84,40 +91,49 @@ pub enum PlayerInfo {
 
 **Field Descriptions:**
 
-- `recorded_at`: ISO 8601 timestamp (e.g., `"2026-01-06T15:30:45Z"`) for sorting and identification
-- `seed`: `PieceSeed` for deterministic piece generation. Enables exact replay of piece sequences.
-- `player`: Enum distinguishing manual vs AI play, with full `AiModel` data for AI (preserves model even if file is modified/deleted)
-- `final_stats`: Score, lines cleared, etc. at recording time
-- `boards`: Sequence of turn records capturing each piece placement
+* `recorded_at`: ISO 8601 timestamp (e.g., `"2026-01-06T15:30:45Z"`) for sorting
+  and identification
+* `seed`: `PieceSeed` for deterministic piece generation. Enables exact replay
+  of piece sequences.
+* `player`: Enum distinguishing manual vs AI play, with full `AiModel` data for
+  AI (preserves model even if file is modified/deleted)
+* `final_stats`: Score, lines cleared, etc. at recording time
+* `boards`: Sequence of turn records capturing each piece placement
 
 **Why Not Reuse SessionData:**
 
-- `SessionData` (in oxidris-analysis) is designed for training data collection
-- It lacks `hold_used` field needed for accurate replay
-- It includes fields irrelevant to recording (`placement_evaluator`, `is_game_over`)
-- Keeping recording types separate allows CLI-specific evolution
+* `SessionData` (in oxidris-analysis) is designed for training data collection
+* It lacks `hold_used` field needed for accurate replay
+* It includes fields irrelevant to recording (`placement_evaluator`,
+  `is_game_over`)
+* Keeping recording types separate allows CLI-specific evolution
 
 ### SessionHistory (Ring Buffer)
 
 **Location**: `oxidris-cli/src/record/session_history.rs`
 
-Ring buffer for maintaining recent game history in memory. Stores up to a configured capacity of board states in a circular buffer. When full, oldest entries are overwritten by new ones.
+Ring buffer for maintaining recent game history in memory. Stores up to a
+configured capacity of board states in a circular buffer. When full, oldest
+entries are overwritten by new ones.
 
 **Design Rationale:**
 
-- **Ring buffer** prevents unbounded memory growth
-- **Fixed capacity** determined by `--max-replay-turns` option
-- Default capacity: 10,000 entries (~640 KB memory usage)
+* **Ring buffer** prevents unbounded memory growth
+* **Fixed capacity** determined by `--max-replay-turns` option
+* Default capacity: 10,000 entries (~640 KB memory usage)
 
 ## File Format
 
-File format is determined by serde JSON serialization of the `RecordedSession` structure.
+File format is determined by serde JSON serialization of the `RecordedSession`
+structure.
 
 **Format Choice:**
 
-- **JSON**: Human-readable, debuggable, standard tooling support
-- **Compatibility**: `session_data` matches existing `SessionData` format from analysis layer
-- **Forward compatibility**: Can add new metadata fields without breaking old readers
+* **JSON**: Human-readable, debuggable, standard tooling support
+* **Compatibility**: `session_data` matches existing `SessionData` format from
+  analysis layer
+* **Forward compatibility**: Can add new metadata fields without breaking old
+  readers
 
 ### File Naming Convention
 
@@ -125,28 +141,31 @@ File format is determined by serde JSON serialization of the `RecordedSession` s
 
 Where prefix is:
 
-- Manual play: `manual`
-- AI play: `ai_{model_name}`
+* Manual play: `manual`
+* AI play: `ai_{model_name}`
 
 **Examples:**
 
-- Manual play: `manual_20260106_153045.json`
-- Auto-play (aggro): `ai_aggro_20260106_153045.json`
-- Auto-play (defensive): `ai_defensive_20260106_153045.json`
+* Manual play: `manual_20260106_153045.json`
+* Auto-play (aggro): `ai_aggro_20260106_153045.json`
+* Auto-play (defensive): `ai_defensive_20260106_153045.json`
 
 **Rationale:**
 
-- **Sortable by timestamp** in file listings
-- **Self-documenting** (can identify player type from filename)
-- **Collision-resistant** (second-level precision)
+* **Sortable by timestamp** in file listings
+* **Self-documenting** (can identify player type from filename)
+* **Collision-resistant** (second-level precision)
 
 ## Command-Line Interface
+
+Recording options belong to the play commands, and the replay command takes a
+saved file.
 
 ### Recording Options
 
 **Manual Play:**
 
-```bash
+```text
 oxidris play [OPTIONS]
   --save-recording            Save recording when session ends
   --record-dir <DIR>          Recording output directory (default: data/recordings/)
@@ -155,7 +174,7 @@ oxidris play [OPTIONS]
 
 **Auto-Play:**
 
-```bash
+```text
 oxidris auto-play <MODEL> [OPTIONS]
   --save-recording            Save recording when session ends
   --record-dir <DIR>          Recording output directory (default: data/recordings/)
@@ -165,22 +184,23 @@ oxidris auto-play <MODEL> [OPTIONS]
 
 ### Recording Replay Command
 
-```bash
+```text
 oxidris replay <FILE>
 ```
 
 **Playback Controls:**
 
-- `Space`: Toggle play/pause
-- `j` / `k` or `↓` / `↑`: Step backward/forward (1 turn)
-- `h` / `l` or `←` / `→`: Jump backward/forward (10 turns)
-- `g` or `Home`: Jump to first turn
-- `G` or `End`: Jump to last turn (Shift+g)
-- `q` / `Esc`: Quit replay viewer
+* `Space`: Toggle play/pause
+* `j` / `k` or `↓` / `↑`: Step backward/forward (1 turn)
+* `h` / `l` or `←` / `→`: Jump backward/forward (10 turns)
+* `g` or `Home`: Jump to first turn
+* `G` or `End`: Jump to last turn (Shift+g)
+* `q` / `Esc`: Quit replay viewer
 
 ## UI Design
 
-Both Recording Replay and In-Game Replay use the same `ReplayScreen` with identical controls.
+Both Recording Replay and In-Game Replay use the same `ReplayScreen` with
+identical controls.
 
 ### Common Layout
 
@@ -208,15 +228,19 @@ Both Recording Replay and In-Game Replay use the same `ReplayScreen` with identi
 
 ### Title Differences
 
-- **Recording Replay**: `Replay: <filename>` (e.g., `Replay: ai_aggro_20260106_153045.json`)
-- **In-Game Replay**: `In-Game Replay`
+* **Recording Replay**: `Replay: <filename>` (e.g.,
+  `Replay: ai_aggro_20260106_153045.json`)
+* **In-Game Replay**: `In-Game Replay`
 
 ### Entry Points
 
-- **Recording Replay**: `oxidris replay <file>` command
-- **In-Game Replay**: Press `R` during pause or game-over
+* **Recording Replay**: `oxidris replay <file>` command
+* **In-Game Replay**: Press `R` during pause or game-over
 
 ## Memory Management Strategy
+
+A fixed-capacity history bounds the amount of gameplay data retained during a
+session.
 
 ### Recording Behavior
 
@@ -239,27 +263,32 @@ Both Recording Replay and In-Game Replay use the same `ReplayScreen` with identi
 
 **Very Long Games:**
 
-- If game exceeds `--max-replay-turns`, only the most recent turns are saved
-- Example: With `--max-replay-turns 10000`, a 50,000 turn game saves only turns 40,001-50,000
-- This is acceptable: focus is on game-over analysis, not full playback
+* If game exceeds `--max-replay-turns`, only the most recent turns are saved
+* Example: With `--max-replay-turns 10000`, a 50,000 turn game saves only turns
+  40,001-50,000
+* This is acceptable: focus is on game-over analysis, not full playback
 
 **Game Crashes:**
 
-- Recording is lost (not written to disk until game ends)
-- Future enhancement: Periodic auto-save every N minutes
+* Recording is lost (not written to disk until game ends)
+* Future enhancement: Periodic auto-save every N minutes
 
 **Disk Write Failures:**
 
-- Log error to console
-- Display warning in UI
-- Game continues normally
-- History remains in memory (user can retry save manually in future version)
+* Log error to console
+* Display warning in UI
+* Game continues normally
+* History remains in memory (user can retry save manually in future version)
 
 ## Integration Points
 
+The CLI captures completed turns from the engine and uses the same history for
+saving and replay.
+
 ### With Game Engine
 
-**Hook Point**: After each piece placement in `GameSession::complete_placement()`
+**Hook Point**: After each piece placement in
+`GameSession::complete_placement()`
 
 ```rust
 // Pseudo-code
@@ -267,11 +296,11 @@ impl GameSession {
     pub fn complete_placement(&mut self) {
         let board = self.field.board().clone();
         let piece = self.active_piece.clone();
-        
+
         // Existing logic...
         self.place_piece();
         self.clear_lines();
-        
+
         // Recording hook
         if let Some(history) = &mut self.history {
             history.push(BoardAndPlacement {
@@ -298,77 +327,87 @@ println!("Holes: {}", features.holes);
 println!("Height: {}", features.max_height);
 ```
 
-**Rationale**: Computing features during gameplay would add overhead. Better to compute on-demand during replay when performance is less critical.
+**Rationale**: Computing features during gameplay would add overhead. Better to
+compute on-demand during replay when performance is less critical.
 
 ## Testing Strategy
+
+Unit tests cover the history and file format, while manual checks exercise
+terminal playback.
 
 ### Unit Tests
 
 **`SessionHistory` tests:**
 
-- ✅ Push and retrieve boards
-- ✅ Ring buffer wrapping (overwrite oldest when full)
-- ✅ Empty buffer handling
-- ✅ Capacity edge cases
+* ✅ Push and retrieve boards
+* ✅ Ring buffer wrapping (overwrite oldest when full)
+* ✅ Empty buffer handling
+* ✅ Capacity edge cases
 
 **`RecordedSession` tests:**
 
-- ✅ Metadata generation (timestamp format, filename generation)
-- ✅ PlayerInfo enum handling (manual vs auto)
+* ✅ Metadata generation (timestamp format, filename generation)
+* ✅ PlayerInfo enum handling (manual vs auto)
 
 **File I/O tests:**
 
-- ✅ Save recording to disk
-- ✅ Load recording from disk
-- ✅ Handle missing files gracefully
-- ✅ Handle corrupted JSON gracefully
+* ✅ Save recording to disk
+* ✅ Load recording from disk
+* ✅ Handle missing files gracefully
+* ✅ Handle corrupted JSON gracefully
 
 ### Integration Tests
 
 **Manual tests** (TUI is difficult to automate):
 
-- Record a manual play session
-- Record an auto-play session
-- Replay a saved recording
-- Use in-game history browsing
-- Verify file contents match expected format
+* Record a manual play session
+* Record an auto-play session
+* Replay a saved recording
+* Use in-game history browsing
+* Verify file contents match expected format
 
 **Automated tests** (if feasible):
 
-- Programmatically create a game session
-- Record it without UI
-- Verify saved file structure
-- Load and parse the file
+* Programmatically create a game session
+* Record it without UI
+* Verify saved file structure
+* Load and parse the file
 
 ## Performance Considerations
+
+Recording adds a per-turn capture cost and retains up to the configured number
+of turns.
 
 ### Recording Overhead
 
 **Per-turn cost:**
 
-- Clone `BitBoard` (~8 bytes)
-- Clone `Piece` (~16 bytes)
-- Push to ring buffer (O(1))
-- **Total**: Negligible (<1μs per turn)
+* Clone `BitBoard` (~8 bytes)
+* Clone `Piece` (~16 bytes)
+* Push to ring buffer (O(1))
+* **Total**: Negligible (<1μs per turn)
 
 **Memory overhead:**
 
-- Ring buffer: ~640 KB (for 10,000 turns)
-- **Total**: Acceptable for modern systems
+* Ring buffer: ~640 KB (for 10,000 turns)
+* **Total**: Acceptable for modern systems
 
 ### Replay Performance
 
 **Loading:**
 
-- Deserialize JSON file (depends on file size)
-- For 10,000 turns: ~10-50ms (acceptable)
+* Deserialize JSON file (depends on file size)
+* For 10,000 turns: ~10-50ms (acceptable)
 
 **Playback:**
 
-- No per-frame computation (just display stored boards)
-- Feature calculation only if user requests overlay
+* No per-frame computation (just display stored boards)
+* Feature calculation only if user requests overlay
 
 ## Future Enhancements
+
+Later work could use recordings to show feature values and explain AI placement
+decisions.
 
 ### Feature Overlays (Step 6)
 
@@ -386,9 +425,9 @@ Display feature values during replay:
 
 **Implementation:**
 
-- Press `F` during replay to toggle feature overlay
-- Compute features on-demand using `PlacementAnalysis`
-- Display in separate panel or overlay on board
+* Press `F` during replay to toggle feature overlay
+* Compute features on-demand using `PlacementAnalysis`
+* Display in separate panel or overlay on board
 
 ### Placement Comparison (Step 6)
 
@@ -406,17 +445,17 @@ Show alternative placements the AI could have made:
 
 **Implementation:**
 
-- Press `P` during replay to toggle placement view
-- Re-run placement search for the current turn
-- Display all candidates with their scores
+* Press `P` during replay to toggle placement view
+* Re-run placement search for the current turn
+* Display all candidates with their scores
 
 ### Speed Control
 
 Allow adjusting playback speed:
 
-- `+`: Increase speed (2x, 4x, 8x)
-- `-`: Decrease speed (0.5x, 0.25x)
-- Display current speed in UI
+* `+`: Increase speed (2x, 4x, 8x)
+* `-`: Decrease speed (0.5x, 0.25x)
+* Display current speed in UI
 
 ## Open Questions
 
@@ -424,7 +463,7 @@ None at this time. All design decisions have been finalized.
 
 ## See Also
 
-- [Project Overview](README.md) - Goals and scope
-- [Roadmap](roadmap.md) - Implementation plan
-- [Architecture Overview](../../architecture/README.md) - System design
-- [Engine Documentation](../../architecture/engine/README.md) - Game mechanics
+* [Project Overview](README.md) - Goals and scope
+* [Roadmap](roadmap.md) - Implementation plan
+* [Architecture Overview](../../architecture/README.md) - System design
+* [Engine Documentation](../../architecture/engine/README.md) - Game mechanics

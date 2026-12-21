@@ -378,8 +378,9 @@ impl AutoPlay {
     ///
     /// # Returns
     ///
-    /// - `ControlFlow::Continue(())` - Plan step executed successfully, continue in next frame
-    /// - `ControlFlow::Break(())` - Plan is complete or failed, needs reselection
+    /// * `ControlFlow::Continue(())` - Plan step executed successfully, continue in
+    ///   next frame
+    /// * `ControlFlow::Break(())` - Plan is complete or failed, needs reselection
     pub fn operate_game(&mut self) -> ControlFlow<()> {
         fn ret<E>(res: Result<(), E>) -> ControlFlow<()> {
             match res {

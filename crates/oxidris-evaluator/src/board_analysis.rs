@@ -1,17 +1,20 @@
 //! Lazy-evaluated board metrics for feature extraction.
 //!
-//! This module provides [`BoardAnalysis`], which computes various board state metrics
-//! (heights, holes, transitions, wells, etc.) on-demand and caches the results.
+//! This module provides [`BoardAnalysis`], which computes various board state
+//! metrics (heights, holes, transitions, wells, etc.) on-demand and caches the
+//! results.
 //!
 //! # Design
 //!
-//! - **Lazy evaluation**: Metrics are computed only when accessed, using `OnceCell` for caching
-//! - **Efficient**: Each metric is calculated once and reused by multiple features
-//! - **Complete**: Provides all raw metrics needed by board features
+//! * **Lazy evaluation**: Metrics are computed only when accessed, using `OnceCell`
+//!   for caching
+//! * **Efficient**: Each metric is calculated once and reused by multiple features
+//! * **Complete**: Provides all raw metrics needed by board features
 //!
 //! # Usage
 //!
-//! Board features use `BoardAnalysis` internally via [`PlacementAnalysis`](crate::placement_analysis::PlacementAnalysis):
+//! Board features use `BoardAnalysis` internally via
+//! [`PlacementAnalysis`](crate::placement_analysis::PlacementAnalysis):
 //!
 //! ```rust,ignore
 //! let analysis = PlacementAnalysis::from_board(&board, placement);
@@ -22,12 +25,13 @@
 //!
 //! # Available Metrics
 //!
-//! - **Heights**: `column_heights`, `max_height`, `center_column_max_height`, `total_height`
-//! - **Holes**: `num_holes`, `sum_of_hole_depth`
-//! - **Transitions**: `row_transitions`, `column_transitions`
-//! - **Surface**: `surface_bumpiness`, `surface_roughness`
-//! - **Wells**: `column_well_depths`, `sum_of_deep_well_depth`, `edge_i_well_depth`
-//! - **Other**: `column_occupied_cells`
+//! * **Heights**: `column_heights`, `max_height`, `center_column_max_height`,
+//!   `total_height`
+//! * **Holes**: `num_holes`, `sum_of_hole_depth`
+//! * **Transitions**: `row_transitions`, `column_transitions`
+//! * **Surface**: `surface_bumpiness`, `surface_roughness`
+//! * **Wells**: `column_well_depths`, `sum_of_deep_well_depth`, `edge_i_well_depth`
+//! * **Other**: `column_occupied_cells`
 
 use std::{cell::OnceCell, iter};
 

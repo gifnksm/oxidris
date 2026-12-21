@@ -3,11 +3,12 @@
 //! This module provides the high-level game logic that orchestrates the core data
 //! structures to implement Tetris gameplay:
 //!
-//! - [`GameField`] - Single-turn game state (board, falling piece, next pieces, hold)
-//! - [`GameSession`] - Multi-turn game session with statistics tracking
-//! - [`GameStats`] - Game statistics (lines cleared, score, survival time)
-//! - [`PieceBuffer`] - 7-bag piece generation system
-//! - [`PieceSeed`] - Seed for deterministic piece generation
+//! * [`GameField`] - Single-turn game state (board, falling piece, next pieces,
+//!   hold)
+//! * [`GameSession`] - Multi-turn game session with statistics tracking
+//! * [`GameStats`] - Game statistics (lines cleared, score, survival time)
+//! * [`PieceBuffer`] - 7-bag piece generation system
+//! * [`PieceSeed`] - Seed for deterministic piece generation
 //!
 //! # Game Flow
 //!

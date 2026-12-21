@@ -7,8 +7,8 @@
 //!
 //! In Tetris AI training, games may end in two ways:
 //!
-//! - **Complete**: Game over due to terminal board state (death observed)
-//! - **Censored**: Game reached maximum turn limit (death not observed)
+//! * **Complete**: Game over due to terminal board state (death observed)
+//! * **Censored**: Game reached maximum turn limit (death not observed)
 //!
 //! Standard statistics (mean, median) are biased when applied to censored data,
 //! underestimating survival time for good board states. Kaplan-Meier estimation
@@ -31,12 +31,15 @@
 //!
 //! # Use Cases
 //!
-//! - **Feature Engineering**: Transform feature values through survival time
-//! - **Evaluator Comparison**: Compare AI performance accounting for censoring
-//! - **Data Quality**: Understand censoring patterns in training data
-//! - **Normalization**: Compute KM-based normalization parameters
+//! * **Feature Engineering**: Transform feature values through survival time
+//! * **Evaluator Comparison**: Compare AI performance accounting for censoring
+//! * **Data Quality**: Understand censoring patterns in training data
+//! * **Normalization**: Compute KM-based normalization parameters
 //!
 //! # Examples
+//!
+//! Each observation pairs a duration with a flag that says whether the game was
+//! still alive at the turn limit.
 //!
 //! ## Basic Survival Statistics
 //!
@@ -153,6 +156,7 @@ impl SurvivalStats {
     /// Calculate basic survival statistics from raw data (without KM analysis)
     ///
     /// # Arguments
+    ///
     /// * `data` - Slice of (`survival_time`, `is_censored`) tuples
     #[expect(clippy::cast_precision_loss)]
     #[must_use]
@@ -191,13 +195,14 @@ impl<K> SurvivalStatsMap<K> {
     /// Collect survival time data grouped by a custom key
     ///
     /// This is a generic data collection function that extracts survival time
-    /// observations from session data, grouped by any arbitrary key computed
-    /// from the session and board state.
+    /// observations from session data, grouped by any arbitrary key computed from the
+    /// session and board state.
     ///
     /// For each board in each session, computes:
-    /// - **Group key**: Computed by the provided closure (e.g., feature value)
-    /// - **Survival time**: Remaining turns until session end (`game_end - board.turn`)
-    /// - **Censoring status**: Whether session ended in game over or max turns
+    ///
+    /// * **Group key**: Computed by the provided closure (e.g., feature value)
+    /// * **Survival time**: Remaining turns until session end (`game_end - board.turn`)
+    /// * **Censoring status**: Whether session ended in game over or max turns
     ///
     /// # Arguments
     ///
@@ -318,24 +323,27 @@ impl<K> SurvivalStatsMap<K> {
     /// Collect survival statistics with adaptive binning
     ///
     /// This is a generic function that applies adaptive binning to group observations
-    /// such that each bin contains approximately `target_sample_percentage` of total samples.
-    /// This approach:
+    /// such that each bin contains approximately `target_sample_percentage` of total
+    /// samples. This approach:
     ///
-    /// - Preserves granularity where sample density is high (typically low values)
-    /// - Groups sparse high values together for stable KM estimates
-    /// - Ensures each bin has sufficient samples (minimum 30) for reliable statistics
+    /// * Preserves granularity where sample density is high (typically low values)
+    /// * Groups sparse high values together for stable KM estimates
+    /// * Ensures each bin has sufficient samples (minimum 30) for reliable statistics
     ///
-    /// The binning algorithm is provided by [`oxidris_stats::binning::create_adaptive_bins`].
+    /// The binning algorithm is provided by
+    /// [`oxidris_stats::binning::create_adaptive_bins`].
     ///
     /// # Arguments
     ///
     /// * `sessions` - Slice of session data containing board states
     /// * `group` - Closure that computes the grouping key from session and board
-    /// * `target_sample_percentage` - Target percentage of samples per bin (e.g., 0.03 for 3%)
+    /// * `target_sample_percentage` - Target percentage of samples per bin (e.g., 0.03
+    ///   for 3%)
     ///
     /// # Returns
     ///
-    /// A map from bin representative value to [`SurvivalStats`] with KM analysis results
+    /// A map from bin representative value to [`SurvivalStats`] with KM analysis
+    /// results
     ///
     /// # Examples
     ///
@@ -402,22 +410,27 @@ impl<K> SurvivalStatsMap<K> {
 }
 
 impl SurvivalStatsMap<u32> {
-    /// Collect survival statistics grouped by a specific board feature value with adaptive binning
+    /// Collect survival statistics grouped by a specific board feature value with
+    /// adaptive binning
     ///
-    /// This function extracts feature values and applies adaptive binning to group observations
-    /// such that each bin contains approximately `target_sample_percentage` of total samples.
+    /// This function extracts feature values and applies adaptive binning to group
+    /// observations such that each bin contains approximately
+    /// `target_sample_percentage` of total samples.
     ///
-    /// For more control over the grouping function, use [`SurvivalStatsMap::collect_with_adaptive_binning`].
+    /// For more control over the grouping function, use
+    /// [`SurvivalStatsMap::collect_with_adaptive_binning`].
     ///
     /// # Arguments
     ///
     /// * `sessions` - Slice of session data containing board states
     /// * `feature` - Board feature to extract and bin
-    /// * `target_sample_percentage` - Target percentage of samples per bin (e.g., 0.03 for 3%)
+    /// * `target_sample_percentage` - Target percentage of samples per bin (e.g., 0.03
+    ///   for 3%)
     ///
     /// # Returns
     ///
-    /// A map from bin representative value to [`SurvivalStats`] with KM analysis results
+    /// A map from bin representative value to [`SurvivalStats`] with KM analysis
+    /// results
     pub fn collect_with_adaptive_binning_by_feature(
         sessions: &[SessionData],
         feature: &dyn BoardFeatureSource,
@@ -436,11 +449,12 @@ impl SurvivalStatsMap<u32> {
 
     /// Collect survival statistics grouped by a specific board feature value
     ///
-    /// This function extracts survival time data from session data,
-    /// grouping observations by feature value using adaptive binning with
-    /// a default target of 3% samples per bin.
+    /// This function extracts survival time data from session data, grouping
+    /// observations by feature value using adaptive binning with a default target of 3%
+    /// samples per bin.
     ///
-    /// For custom binning parameters, use [`Self::collect_with_adaptive_binning_by_feature`].
+    /// For custom binning parameters, use
+    /// [`Self::collect_with_adaptive_binning_by_feature`].
     pub fn collect_by_feature_value(
         sessions: &[SessionData],
         feature: &dyn BoardFeatureSource,
@@ -451,9 +465,9 @@ impl SurvivalStatsMap<u32> {
 
     /// Collect survival statistics for multiple board features with adaptive binning
     ///
-    /// This function processes a list of board feature sources,
-    /// collecting survival statistics grouped by each feature's value using
-    /// adaptive binning (default 3% samples per bin).
+    /// This function processes a list of board feature sources, collecting survival
+    /// statistics grouped by each feature's value using adaptive binning (default 3%
+    /// samples per bin).
     pub fn collect_all_by_feature_value<F>(sessions: &[SessionData], features: &[F]) -> Vec<Self>
     where
         F: AsRef<dyn BoardFeatureSource>,
@@ -467,8 +481,8 @@ impl SurvivalStatsMap<u32> {
 
     /// Collect survival statistics for multiple board features with custom binning
     ///
-    /// This function processes a list of board feature sources with a custom
-    /// target percentage for adaptive binning.
+    /// This function processes a list of board feature sources with a custom target
+    /// percentage for adaptive binning.
     pub fn collect_all_with_adaptive_binning<F>(
         sessions: &[SessionData],
         features: &[F],

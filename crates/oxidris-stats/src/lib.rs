@@ -2,25 +2,32 @@
 //!
 //! This crate provides a collection of statistical tools including:
 //!
-//! - **Descriptive statistics**: Calculate mean, median, variance, standard deviation, etc.
-//! - **Percentiles**: Compute and store percentile values for datasets
-//! - **Histogram generation**: Create frequency distributions with percentile-based binning
-//! - **Comprehensive statistics**: Combined descriptive statistics, percentiles, and histograms
-//! - **Survival analysis**: Kaplan-Meier estimator for time-to-event data with censoring
-//! - **Adaptive binning**: Data-driven binning for handling skewed distributions
+//! * **Descriptive statistics**: Calculate mean, median, variance, standard
+//!   deviation, etc.
+//! * **Percentiles**: Compute and store percentile values for datasets
+//! * **Histogram generation**: Create frequency distributions with percentile-based
+//!   binning
+//! * **Comprehensive statistics**: Combined descriptive statistics, percentiles,
+//!   and histograms
+//! * **Survival analysis**: Kaplan-Meier estimator for time-to-event data with
+//!   censoring
+//! * **Adaptive binning**: Data-driven binning for handling skewed distributions
 //!
 //! # Modules
 //!
-//! - [`descriptive`]: Descriptive statistics for summarizing datasets
-//! - [`percentiles`]: Percentile computation and storage
-//! - [`histogram`]: Histogram construction for visualizing data distributions
-//! - [`comprehensive`]: Comprehensive statistical analysis combining multiple measures
-//! - [`survival`]: Kaplan-Meier survival curves for analyzing time-to-event data
-//! - [`binning`]: Adaptive binning algorithms for skewed distributions
+//! * [`descriptive`]: Descriptive statistics for summarizing datasets
+//! * [`percentiles`]: Percentile computation and storage
+//! * [`histogram`]: Histogram construction for visualizing data distributions
+//! * [`comprehensive`]: Comprehensive statistical analysis combining multiple measures
+//! * [`survival`]: Kaplan-Meier survival curves for analyzing time-to-event data
+//! * [`binning`]: Adaptive binning algorithms for skewed distributions
 //!
 //! # Examples
 //!
-//! ## Computing descriptive statistics
+//! Use the statistics functions for numeric samples and the survival estimator for
+//! durations that may be censored.
+//!
+//! ## Computing Descriptive Statistics
 //!
 //! ```
 //! use oxidris_stats::descriptive::DescriptiveStats;
@@ -30,7 +37,7 @@
 //! assert_eq!(stats.mean, 3.0);
 //! ```
 //!
-//! ## Computing percentiles
+//! ## Computing Percentiles
 //!
 //! ```
 //! use oxidris_stats::percentiles::Percentiles;
@@ -40,7 +47,7 @@
 //! assert_eq!(percentiles.get(50.0), Some(3.0));
 //! ```
 //!
-//! ## Computing comprehensive statistics
+//! ## Computing Comprehensive Statistics
 //!
 //! ```
 //! use oxidris_stats::comprehensive::ComprehensiveStats;
@@ -50,7 +57,7 @@
 //! assert_eq!(stats.percentiles.get(50.0), Some(6.0));
 //! ```
 //!
-//! ## Creating a histogram
+//! ## Creating a Histogram
 //!
 //! ```
 //! use oxidris_stats::histogram::Histogram;
@@ -59,7 +66,7 @@
 //! let histogram = Histogram::new(values, 5, None, None, None);
 //! ```
 //!
-//! ## Analyzing survival data
+//! ## Analyzing Survival Data
 //!
 //! ```
 //! use oxidris_stats::survival::KaplanMeierCurve;

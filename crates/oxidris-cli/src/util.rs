@@ -195,14 +195,15 @@ pub enum FeatureSet {
 ///
 /// # Errors
 ///
-/// Returns error if normalization parameters cannot be computed or
-/// features cannot be constructed
+/// Returns error if normalization parameters cannot be computed or features cannot
+/// be constructed
 ///
 /// # Performance
 ///
 /// This function processes all boards in all sessions multiple times:
-/// - Once for raw value extraction
-/// - Once for survival analysis
+///
+/// * Once for raw value extraction
+/// * Once for survival analysis
 ///
 /// For large datasets, this may take significant time and memory.
 pub fn build_feature_from_session(

@@ -5,24 +5,24 @@ use crate::sample::BoardSample;
 /// Sorted index for efficient board sample lookup by feature values
 ///
 /// Maintains sorted indices for each feature dimension to enable fast
-/// percentile-based and rank-based queries. This is particularly useful
-/// for selecting representative samples or analyzing extreme cases.
+/// percentile-based and rank-based queries. This is particularly useful for
+/// selecting representative samples or analyzing extreme cases.
 ///
 /// # Structure
 ///
-/// For each feature, maintains a list of sample indices sorted by
-/// normalized feature value in descending order (highest value first).
+/// For each feature, maintains a list of sample indices sorted by normalized
+/// feature value in descending order (highest value first).
 ///
 /// # Query Operations
 ///
-/// - **Percentile lookup**: Find samples at specific percentiles (e.g., top 5%)
-/// - **Rank-based filtering**: Get samples in a rank range (e.g., ranks 0-99)
-/// - **Board ranking**: Find the rank of a specific sample
+/// * **Percentile lookup**: Find samples at specific percentiles (e.g., top 5%)
+/// * **Rank-based filtering**: Get samples in a rank range (e.g., ranks 0-99)
+/// * **Board ranking**: Find the rank of a specific sample
 ///
 /// # Performance
 ///
-/// - Construction: O(n·f·log(n)) where n=samples, f=features
-/// - Queries: O(1) for rank ranges, O(log n) for rank lookup
+/// * Construction: O(n·f·log(n)) where n=samples, f=features
+/// * Queries: O(1) for rank ranges, O(log n) for rank lookup
 ///
 /// # Examples
 ///
@@ -49,15 +49,16 @@ use crate::sample::BoardSample;
 /// ```
 #[derive(Debug, Clone)]
 pub struct BoardIndex {
-    /// Sorted indices for each feature (outer: feature index, inner: sorted sample indices)
+    /// Sorted indices for each feature (outer: feature index, inner: sorted sample
+    /// indices)
     sorted_indices: Vec<Vec<usize>>,
 }
 
 impl BoardIndex {
     /// Build an index from board samples
     ///
-    /// Sorts board indices by normalized feature values (descending order)
-    /// to enable efficient percentile-based and rank-based queries.
+    /// Sorts board indices by normalized feature values (descending order) to enable
+    /// efficient percentile-based and rank-based queries.
     ///
     /// # Arguments
     ///
@@ -95,8 +96,8 @@ impl BoardIndex {
 
     /// Get board indices at a specific percentile for a feature
     ///
-    /// Returns a slice of board indices corresponding to the given percentile.
-    /// For example, `percentile = 95.0` returns boards in the 95th percentile
+    /// Returns a slice of board indices corresponding to the given percentile. For
+    /// example, `percentile = 95.0` returns boards in the 95th percentile
     /// (approximately the top 5% by normalized feature value).
     ///
     /// # Arguments
@@ -181,8 +182,8 @@ impl BoardIndex {
 
     /// Get the rank of a specific board for a feature
     ///
-    /// Returns the rank (0-based) of the board, where rank 0 is the highest
-    /// normalized feature value. Returns `None` if the board index is not found.
+    /// Returns the rank (0-based) of the board, where rank 0 is the highest normalized
+    /// feature value. Returns `None` if the board index is not found.
     ///
     /// # Arguments
     ///

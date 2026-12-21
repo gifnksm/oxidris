@@ -1,7 +1,7 @@
 /// Precomputed percentile values for a dataset.
 ///
-/// This structure stores percentile-value pairs for efficient lookup
-/// of commonly used percentile points.
+/// This structure stores percentile-value pairs for efficient lookup of commonly
+/// used percentile points.
 ///
 /// # Examples
 ///
@@ -16,8 +16,8 @@
 /// ```
 #[derive(Debug, Clone)]
 pub struct Percentiles {
-    /// Percentile-value pairs, sorted by percentile.
-    /// Each tuple contains (percentile, value) where percentile is 0.0-100.0.
+    /// Percentile-value pairs, sorted by percentile. Each tuple contains (percentile,
+    /// value) where percentile is 0.0-100.0.
     values: Vec<(f32, f32)>,
 }
 
@@ -29,7 +29,8 @@ impl Percentiles {
     /// # Arguments
     ///
     /// * `values` - The data points to compute percentiles from
-    /// * `percentile_points` - The percentile points to compute (e.g., [25.0, 50.0, 75.0])
+    /// * `percentile_points` - The percentile points to compute (e.g., [25.0, 50.0,
+    ///   75.0])
     ///
     /// # Returns
     ///
@@ -60,7 +61,8 @@ impl Percentiles {
     /// # Arguments
     ///
     /// * `sorted_values` - Values sorted in ascending order
-    /// * `percentile_points` - The percentile points to compute (e.g., [25.0, 50.0, 75.0])
+    /// * `percentile_points` - The percentile points to compute (e.g., [25.0, 50.0,
+    ///   75.0])
     ///
     /// # Returns
     ///

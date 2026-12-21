@@ -3,6 +3,9 @@ name = "oxidris-training"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+description = "Genetic algorithm training for Oxidris AI feature weights"
+repository.workspace = true
+license.workspace = true
 
 [dependencies]
 oxidris-engine.workspace = true

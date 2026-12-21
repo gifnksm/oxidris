@@ -1,24 +1,28 @@
 /// Kaplan-Meier survival curve for survival analysis.
 ///
-/// The Kaplan-Meier estimator is a non-parametric statistic used to estimate the survival
-/// function from lifetime data. It accounts for censored data (observations where the event
-/// of interest has not occurred by the end of the study period).
+/// The Kaplan-Meier estimator is a non-parametric statistic used to estimate the
+/// survival function from lifetime data. It accounts for censored data
+/// (observations where the event of interest has not occurred by the end of the
+/// study period).
 ///
 /// # Fields
 ///
-/// The curve stores parallel vectors representing the survival function at discrete time points:
-/// - Time points where events occurred
-/// - Survival probability at each time point
-/// - Number of subjects at risk at each time point
-/// - Number of events (non-censored observations) at each time point
+/// The curve stores parallel vectors representing the survival function at discrete
+/// time points:
+///
+/// * Time points where events occurred
+/// * Survival probability at each time point
+/// * Number of subjects at risk at each time point
+/// * Number of events (non-censored observations) at each time point
 #[derive(Debug, Clone)]
 pub struct KaplanMeierCurve {
     /// Time points where events (non-censored observations) occurred.
     pub times: Vec<usize>,
-    /// Survival probability at each corresponding time point.
-    /// Values range from 0.0 (no survival) to 1.0 (complete survival).
+    /// Survival probability at each corresponding time point. Values range from 0.0 (no
+    /// survival) to 1.0 (complete survival).
     pub survival_prob: Vec<f64>,
-    /// Number of subjects at risk (not yet experienced the event or censored) at each time point.
+    /// Number of subjects at risk (not yet experienced the event or censored) at each
+    /// time point.
     pub at_risk: Vec<usize>,
     /// Number of events (non-censored observations) that occurred at each time point.
     pub events: Vec<usize>,
@@ -30,8 +34,8 @@ impl KaplanMeierCurve {
     /// # Arguments
     ///
     /// * `data` - A vector of tuples where each tuple contains:
-    ///   - `time`: The time at which the observation occurred
-    ///   - `is_censored`: `true` if the observation was censored (event did not occur),
+    ///   * `time`: The time at which the observation occurred
+    ///   * `is_censored`: `true` if the observation was censored (event did not occur),
     ///     `false` if the event occurred
     ///
     /// # Returns
@@ -114,16 +118,18 @@ impl KaplanMeierCurve {
 
     /// Returns the median survival time.
     ///
-    /// The median survival time is the time at which the survival probability
-    /// drops to or below 50%. If the survival probability never reaches 50%,
-    /// this method returns `None`.
+    /// The median survival time is the time at which the survival probability drops to
+    /// or below 50%. If the survival probability never reaches 50%, this method returns
+    /// `None`.
     ///
     /// Linear interpolation is used between time points for more accurate estimates.
     ///
     /// # Returns
     ///
-    /// * `Some(time)` - The median survival time if the survival probability reaches 50%
-    /// * `None` - If the survival probability never drops to 50% or if the curve is empty
+    /// * `Some(time)` - The median survival time if the survival probability reaches
+    ///   50%
+    /// * `None` - If the survival probability never drops to 50% or if the curve is
+    ///   empty
     ///
     /// # Examples
     ///
@@ -173,9 +179,9 @@ impl KaplanMeierCurve {
     ///
     /// # Returns
     ///
-    /// The survival probability at the specified time. Returns `1.0` if the time
-    /// is before the first event, or the last known survival probability if the
-    /// time is after the last event.
+    /// The survival probability at the specified time. Returns `1.0` if the time is
+    /// before the first event, or the last known survival probability if the time is
+    /// after the last event.
     ///
     /// # Examples
     ///

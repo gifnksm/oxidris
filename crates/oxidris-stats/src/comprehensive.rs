@@ -2,10 +2,13 @@ use crate::{descriptive::DescriptiveStats, histogram::Histogram, percentiles::Pe
 
 /// Comprehensive statistical analysis combining multiple measures.
 ///
-/// This structure provides a complete statistical overview of a dataset by combining:
-/// - Basic descriptive statistics (mean, median, variance, standard deviation, etc.)
-/// - Percentile values for quantile analysis
-/// - Histogram for distribution visualization
+/// This structure provides a complete statistical overview of a dataset by
+/// combining:
+///
+/// * Basic descriptive statistics (mean, median, variance, standard deviation,
+///   etc.)
+/// * Percentile values for quantile analysis
+/// * Histogram for distribution visualization
 ///
 /// # Examples
 ///
@@ -44,8 +47,10 @@ impl ComprehensiveStats {
     /// # Arguments
     ///
     /// * `values` - The data points to analyze
-    /// * `percentile_points` - The percentile points to compute (e.g., [25.0, 50.0, 75.0])
-    /// * `hist_num_bins` - The number of main histogram bins (excluding underflow/overflow)
+    /// * `percentile_points` - The percentile points to compute (e.g., [25.0, 50.0,
+    ///   75.0])
+    /// * `hist_num_bins` - The number of main histogram bins (excluding
+    ///   underflow/overflow)
     /// * `hist_min` - Optional explicit minimum value for histogram bounds
     /// * `hist_max` - Optional explicit maximum value for histogram bounds
     /// * `hist_bin_width_unit` - Optional unit for aligning histogram bin widths
@@ -91,14 +96,16 @@ impl ComprehensiveStats {
 
     /// Computes comprehensive statistics from pre-sorted values.
     ///
-    /// This is an optimized version that skips the sorting step.
-    /// Use this when you already have sorted data to avoid unnecessary work.
+    /// This is an optimized version that skips the sorting step. Use this when you
+    /// already have sorted data to avoid unnecessary work.
     ///
     /// # Arguments
     ///
     /// * `sorted_values` - Values sorted in ascending order
-    /// * `percentile_points` - The percentile points to compute (e.g., [25.0, 50.0, 75.0])
-    /// * `hist_num_bins` - The number of main histogram bins (excluding underflow/overflow)
+    /// * `percentile_points` - The percentile points to compute (e.g., [25.0, 50.0,
+    ///   75.0])
+    /// * `hist_num_bins` - The number of main histogram bins (excluding
+    ///   underflow/overflow)
     /// * `hist_min` - Optional explicit minimum value for histogram bounds
     /// * `hist_max` - Optional explicit maximum value for histogram bounds
     /// * `hist_bin_width_unit` - Optional unit for aligning histogram bin widths

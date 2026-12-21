@@ -368,8 +368,8 @@ impl PlacementEvaluator for HeuristicEvaluator {
     }
 }
 
-/// Noisy heuristic evaluator - adds random noise to height+holes heuristic
-/// to make it play worse and generate more diverse/dangerous boards
+/// Noisy heuristic evaluator - adds random noise to height+holes heuristic to make
+/// it play worse and generate more diverse/dangerous boards
 #[derive(Debug, Clone)]
 pub struct NoisyHeuristicEvaluator {
     noise_scale: f32,

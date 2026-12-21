@@ -1,7 +1,7 @@
 //! Feature analysis with Kaplan-Meier survival analysis
 //!
-//! This module provides functions for analyzing individual features,
-//! including data collection, KM curve calculation, display, and CSV export.
+//! This module provides functions for analyzing individual features, including data
+//! collection, KM curve calculation, display, and CSV export.
 
 use std::{fmt::Write as _, fs, path::Path};
 
@@ -14,10 +14,11 @@ use crate::command::analyze_censoring::table::SurvivalTableRow;
 
 /// Display feature statistics with representative percentile values
 ///
-/// Shows a table with P0, P25, P50, P75, P100 percentiles based on
-/// cumulative board counts.
+/// Shows a table with P0, P25, P50, P75, P100 percentiles based on cumulative board
+/// counts.
 ///
 /// # Arguments
+///
 /// * `feature` - The feature to display
 /// * `all_stats` - Pre-computed statistics for all feature values
 pub(super) fn display_feature_statistics(
@@ -57,6 +58,7 @@ pub(super) fn display_feature_statistics(
 /// Save KM curves to CSV file for all feature values
 ///
 /// # Arguments
+///
 /// * `dir` - Output directory
 /// * `feature_id` - Feature identifier for filename
 /// * `all_stats` - Statistics with KM curves for all feature values

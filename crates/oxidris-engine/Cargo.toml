@@ -3,6 +3,9 @@ name = "oxidris-engine"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+description = "Tetris game engine for human play, AI training, and simulation in Oxidris"
+repository.workspace = true
+license.workspace = true
 
 [dependencies]
 arrayvec.workspace = true

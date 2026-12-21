@@ -6,20 +6,25 @@ members = ["crates/*"]
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.100"
+repository = "https://github.com/gifnksm/oxidris"
+license = "MIT OR Apache-2.0"
 
 [workspace.dependencies]
-anyhow = "1.0.100"
-arrayvec = "0.7.6"
-chrono = { version = "0.4.42" }
-clap = { version = "4.5.53", features = ["derive"] }
+anyhow = "1.0.105"
+arrayvec = "0.7.9"
+clap = { version = "4.6.10", features = ["derive"] }
+clap_complete = "4.6.12"
+clap_complete_nushell = "4.6.3"
+clap_mangen = "0.3.4"
 crossterm = "0.29.0"
 derive_more = "2.1.1"
-rand = "0.9.2"
+jiff = "1.1.1"
+rand = "0.9.5"
 rand_distr = "0.5.1"
 rand_pcg = "0.9.0"
-ratatui = "0.30.0"
-serde = { version = "1.0.228", features = ["derive"] }
-serde_json = "1.0.148"
+ratatui = "0.30.2"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
 
 oxidris-analysis = { path = "crates/oxidris-analysis", version = "0.1.0" }
 oxidris-engine = { path = "crates/oxidris-engine", version = "0.1.0" }
@@ -46,3 +51,23 @@ multiple_crate_versions = "allow"
 # Pedantic group
 missing_errors_doc = "allow"
 missing_panics_doc = "allow"
+
+[workspace.metadata.cargo-sync-rdme.rustdoc]
+toolchain = "nightly"
+# `mise run ci` runs sync-rdme and `cargo doc` / `cargo docs-rs` tasks in parallel.
+# sync-rdme reads rustdoc JSON after Cargo exits and releases its lock. Another
+# task may clear target/doc before that read, so store the JSON separately.
+# Share intermediate build artifacts through the usual target directory.
+cargo-args = [
+  "--config",
+  'build.target-dir="target/cargo-sync-rdme"',
+  "--config",
+  'build.build-dir="target"',
+]
+
+[profile.dev]
+# for faster development iterations
+debug = "line-tables-only"
+
+[profile.release]
+strip = true

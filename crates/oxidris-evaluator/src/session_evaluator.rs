@@ -1,8 +1,8 @@
 //! Session evaluation: fitness functions for training AI models.
 //!
-//! This module implements the third level of the evaluator architecture: evaluating entire
-//! game sessions to compute fitness scores for genetic algorithm training. Different fitness
-//! functions produce models with different play styles.
+//! This module implements the third level of the evaluator architecture: evaluating
+//! entire game sessions to compute fitness scores for genetic algorithm training.
+//! Different fitness functions produce models with different play styles.
 //!
 //! # How It Works
 //!
@@ -12,11 +12,14 @@
 //! 2. **Collect Statistics** - Track survival time, lines cleared, max height, etc.
 //! 3. **Compute Fitness** - Apply fitness function to statistics
 //!
-//! The fitness score represents how "good" the AI played according to the fitness function's
-//! objectives. During training, the genetic algorithm evolves feature weights to maximize
-//! this fitness score.
+//! The fitness score represents how "good" the AI played according to the fitness
+//! function's objectives. During training, the genetic algorithm evolves feature
+//! weights to maximize this fitness score.
 //!
 //! # Fitness Functions
+//!
+//! Aggro rewards efficient line clearing and height control, while Defensive
+//! rewards survival and a low board.
 //!
 //! ## Aggro Session Evaluator
 //!
@@ -36,10 +39,13 @@
 //!
 //! **Characteristics:**
 //!
-//! - Rewards efficient line clearing with exponential weights (4-line Tetris gets 8× value)
-//! - Penalizes both average and peak height above cutoff (4.0)
-//! - Survival time indirectly penalized: early termination assumes worst-case height for remaining turns
-//! - Equal weight given to efficiency, average height quality, and peak height quality
+//! * Rewards efficient line clearing with exponential weights (4-line Tetris gets
+//!   8× value)
+//! * Penalizes both average and peak height above cutoff (4.0)
+//! * Survival time indirectly penalized: early termination assumes worst-case
+//!   height for remaining turns
+//! * Equal weight given to efficiency, average height quality, and peak height
+//!   quality
 //!
 //! ## Defensive Session Evaluator
 //!
@@ -56,44 +62,50 @@
 //!
 //! **Characteristics:**
 //!
-//! - No efficiency component (line clearing not directly rewarded)
-//! - Penalizes all height (cutoff = 0.0) for both average and peak
-//! - Survival time indirectly penalized (same mechanism as Aggro)
-//! - Focus: minimize height, clear lines only as means to reduce height
+//! * No efficiency component (line clearing not directly rewarded)
+//! * Penalizes all height (cutoff = 0.0) for both average and peak
+//! * Survival time indirectly penalized (same mechanism as Aggro)
+//! * Focus: minimize height, clear lines only as means to reduce height
 //!
 //! # Design: Defining "Good Play"
 //!
 //! Different session evaluators define different objectives:
 //!
-//! - **Aggro**: "Good play means surviving while clearing lines efficiently"
-//! - **Defensive**: "Good play means surviving as long as possible"
+//! * **Aggro**: "Good play means surviving while clearing lines efficiently"
+//! * **Defensive**: "Good play means surviving as long as possible"
 //!
 //! These objectives drive the genetic algorithm to learn different feature weights,
 //! resulting in models with different play styles despite using the same features.
 //!
 //! ## Design Rationale and Limitations
 //!
-//! **Current Approach:** The fitness formulas and coefficients (line clear weights `[0,1,3,5,8]`,
-//! height cutoffs, quadratic penalties) were chosen manually based on intuition about what "good
-//! play" means. The line clear weights encourage multi-line clears (especially 4-line Tetrises),
-//! and quadratic height penalties emphasize avoiding dangerous stacks.
+//! **Current Approach:** The fitness formulas and coefficients (line clear weights
+//! `[0,1,3,5,8]`, height cutoffs, quadratic penalties) were chosen manually based
+//! on intuition about what "good play" means. The line clear weights encourage
+//! multi-line clears (especially 4-line Tetrises), and quadratic height penalties
+//! emphasize avoiding dangerous stacks.
 //!
-//! **Survival Time Consideration:** Survival time is indirectly penalized through a worst-case
-//! mechanism: if a game ends before `turn_limit`, remaining turns are counted as having maximum
-//! height (20.0), which increases the height penalty. This approach penalizes early termination
-//! without requiring explicit survival tracking.
+//! **Survival Time Consideration:** Survival time is indirectly penalized through a
+//! worst-case mechanism: if a game ends before `turn_limit`, remaining turns are
+//! counted as having maximum height (20.0), which increases the height penalty.
+//! This approach penalizes early termination without requiring explicit survival
+//! tracking.
 //!
 //! **Limitations:**
 //!
-//! - **No formal justification**: Coefficients and formulas lack theoretical or empirical validation
-//! - **Unknown optimality**: It's unclear if these formulas effectively capture desired play styles
-//! - **Indirect survival penalty**: Worst-case height assumption may not optimally balance survival vs other objectives
-//! - **Ad-hoc design**: Different evaluators use different formulas without consistent design principles
+//! * **No formal justification**: Coefficients and formulas lack theoretical or
+//!   empirical validation
+//! * **Unknown optimality**: It's unclear if these formulas effectively capture
+//!   desired play styles
+//! * **Indirect survival penalty**: Worst-case height assumption may not optimally
+//!   balance survival vs other objectives
+//! * **Ad-hoc design**: Different evaluators use different formulas without
+//!   consistent design principles
 //!
-//! The fitness function defines what the AI learns, so improvements to fitness design could
-//! significantly impact play quality. See the project documentation (`docs/future-projects.md`)
-//! for potential improvements, including systematic fitness function design and multi-objective
-//! optimization.
+//! The fitness function defines what the AI learns, so improvements to fitness
+//! design could significantly impact play quality. See the project documentation
+//! (`docs/future-projects.md`) for potential improvements, including systematic
+//! fitness function design and multi-objective optimization.
 //!
 //! # Usage
 //!
@@ -112,8 +124,8 @@
 //! // let fitness = session_evaluator.play_and_evaluate_sessions(&fields, &turn_evaluator);
 //! ```
 //!
-//! Session evaluators are used by the genetic algorithm (see `oxidris-training` crate)
-//! to evolve feature weights that maximize fitness.
+//! Session evaluators are used by the genetic algorithm (see `oxidris-training`
+//! crate) to evolve feature weights that maximize fitness.
 
 use std::{collections::BTreeMap, fmt, iter};
 
@@ -126,8 +138,8 @@ use crate::{
 
 /// Evaluates session statistics to compute fitness scores.
 ///
-/// Implementations define what "good play" means by assigning fitness scores
-/// to game session statistics.
+/// Implementations define what "good play" means by assigning fitness scores to
+/// game session statistics.
 pub trait EvaluateSessionStats {
     /// Type of statistics tracked during the session.
     type Stats: SessionStats;
@@ -135,11 +147,13 @@ pub trait EvaluateSessionStats {
     /// Computes fitness score from session statistics.
     ///
     /// # Arguments
+    ///
     /// * `field` - Initial game field (for context)
     /// * `stats` - Collected session statistics
     /// * `turn_limit` - Maximum number of turns allowed
     ///
     /// # Returns
+    ///
     /// Fitness score (higher is better)
     fn evaluate_session_stats(
         &self,
@@ -166,7 +180,8 @@ pub trait SessionEvaluator: fmt::Debug + Send + Sync {
 
 /// Default session evaluator implementation.
 ///
-/// Plays game sessions up to a turn limit and evaluates them using a fitness function.
+/// Plays game sessions up to a turn limit and evaluates them using a fitness
+/// function.
 #[derive(Debug)]
 pub struct DefaultSessionEvaluator<E> {
     turn_limit: usize,
@@ -177,6 +192,7 @@ impl<E> DefaultSessionEvaluator<E> {
     /// Creates a new session evaluator.
     ///
     /// # Arguments
+    ///
     /// * `turn_limit` - Maximum number of turns per game session
     /// * `evaluator` - Fitness function to evaluate session statistics
     pub fn new(turn_limit: usize, evaluator: E) -> Self {
@@ -249,15 +265,17 @@ impl SessionStats for DefaultSessionStats {
 /// Aggressive fitness function: balances survival with line clearing efficiency.
 ///
 /// **Formula:**
+///
 /// ```text
 /// fitness = survival_bonus + efficiency × survival_ratio - height_penalty
 /// ```
 ///
 /// This evaluator encourages the AI to:
-/// - Survive as long as possible (quadratic bonus)
-/// - Clear lines efficiently, especially multi-line clears
-/// - Avoid building risky high stacks
-/// - Maintain sustained performance (efficiency scaled by survival)
+///
+/// * Survive as long as possible (quadratic bonus)
+/// * Clear lines efficiently, especially multi-line clears
+/// * Avoid building risky high stacks
+/// * Maintain sustained performance (efficiency scaled by survival)
 #[derive(Default, Debug)]
 pub struct AggroSessionEvaluator {}
 
@@ -329,15 +347,17 @@ impl EvaluateSessionStats for AggroSessionEvaluator {
 /// Defensive fitness function: prioritizes survival time above all else.
 ///
 /// **Formula:**
+///
 /// ```text
 /// fitness = survival_bonus + efficiency / 10.0 - height_penalty
 /// ```
 ///
 /// This evaluator encourages the AI to:
-/// - Maximize survival time (quadratic bonus, same as Aggro)
-/// - Clear lines as a secondary objective (10× lower weight)
-/// - Tolerate higher stacks (smaller penalty)
-/// - Play conservatively to extend survival
+///
+/// * Maximize survival time (quadratic bonus, same as Aggro)
+/// * Clear lines as a secondary objective (10× lower weight)
+/// * Tolerate higher stacks (smaller penalty)
+/// * Play conservatively to extend survival
 #[derive(Default, Debug)]
 pub struct DefensiveSessionEvaluator {}
 

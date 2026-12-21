@@ -1,28 +1,30 @@
 //! Core data structures for the Tetris game engine.
 //!
-//! This module provides fundamental types and representations used throughout the engine:
+//! This module provides fundamental types and representations used throughout the
+//! engine:
 //!
-//! - [`Piece`] - Tetromino pieces with position, rotation, and shape
-//! - [`BitBoard`] - Efficient bitboard representation for collision detection
-//! - [`BlockBoard`] - Cell-by-cell board representation for rendering and analysis
+//! * [`Piece`] - Tetromino pieces with position, rotation, and shape
+//! * [`BitBoard`] - Efficient bitboard representation for collision detection
+//! * [`BlockBoard`] - Cell-by-cell board representation for rendering and analysis
 //!
 //! # Board Dimensions
 //!
 //! The game uses standard Tetris dimensions with additional sentinel margins for
 //! efficient boundary checking:
 //!
-//! - **Playable area**: 10 columns × 20 rows
-//! - **Total dimensions**: 14 columns × 24 rows (includes 2-cell margins on all sides)
+//! * **Playable area**: 10 columns × 20 rows
+//! * **Total dimensions**: 14 columns × 24 rows (includes 2-cell margins on all
+//!   sides)
 //!
 //! The sentinel margins allow collision detection without explicit boundary checks,
 //! improving performance during AI search.
 //!
 //! # Coordinate System
 //!
-//! - Origin (0, 0) is at the top-left of the playable area
-//! - X increases rightward (columns)
-//! - Y increases downward (rows)
-//! - Piece coordinates are relative to their anchor point
+//! * Origin (0, 0) is at the top-left of the playable area
+//! * X increases rightward (columns)
+//! * Y increases downward (rows)
+//! * Piece coordinates are relative to their anchor point
 
 use std::ops::Range;
 

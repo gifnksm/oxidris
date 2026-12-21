@@ -3,30 +3,33 @@ use serde::{Deserialize, Serialize};
 /// Score values for line clears.
 ///
 /// Index corresponds to number of lines cleared simultaneously:
-/// - 0 lines: 0 points
-/// - 1 line: 100 points
-/// - 2 lines: 300 points
-/// - 3 lines: 500 points
-/// - 4 lines: 800 points
+///
+/// * 0 lines: 0 points
+/// * 1 line: 100 points
+/// * 2 lines: 300 points
+/// * 3 lines: 500 points
+/// * 4 lines: 800 points
 const SCORE_TABLE: [usize; 5] = [0, 100, 300, 500, 800];
 
 /// Game statistics tracking score, lines cleared, and turn count.
 ///
 /// Tracks various metrics during a game session:
 ///
-/// - **Score**: Points earned from line clears
-/// - **Level**: Derived from total lines cleared (1 level per 10 lines)
-/// - **Turn**: Number of pieces locked (each piece placement is one turn)
-/// - **Line clear distribution**: Count of single, double, triple, quad line clears
+/// * **Score**: Points earned from line clears
+/// * **Level**: Derived from total lines cleared (1 level per 10 lines)
+/// * **Turn**: Number of pieces locked (each piece placement is one turn)
+/// * **Line clear distribution**: Count of single, double, triple, quad line clears
 ///
 /// # Scoring
 ///
 /// Scoring is simplified compared to standard Tetris:
-/// - No combo bonuses
-/// - No back-to-back bonuses
-/// - No T-spin scoring
 ///
-/// See [Engine Implementation](../../../docs/architecture/engine/README.md#scoring) for details.
+/// * No combo bonuses
+/// * No back-to-back bonuses
+/// * No T-spin scoring
+///
+/// See the Scoring section of `docs/architecture/engine/README.md` in the
+/// repository for details.
 ///
 /// # Example
 ///
@@ -97,11 +100,12 @@ impl GameStats {
     /// Returns a histogram of line clears by count.
     ///
     /// Array indices represent:
-    /// - `[0]`: Number of drops with 0 lines cleared
-    /// - `[1]`: Number of singles (1 line)
-    /// - `[2]`: Number of doubles (2 lines)
-    /// - `[3]`: Number of triples (3 lines)
-    /// - `[4]`: Number of tetrises (4 lines)
+    ///
+    /// * `[0]`: Number of drops with 0 lines cleared
+    /// * `[1]`: Number of singles (1 line)
+    /// * `[2]`: Number of doubles (2 lines)
+    /// * `[3]`: Number of triples (3 lines)
+    /// * `[4]`: Number of tetrises (4 lines)
     #[must_use]
     pub const fn line_cleared_counter(&self) -> &[usize; 5] {
         &self.line_cleared_counter
