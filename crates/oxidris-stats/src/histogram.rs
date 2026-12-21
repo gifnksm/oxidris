@@ -4,19 +4,21 @@ use crate::percentiles;
 
 /// A histogram representation of a dataset's distribution.
 ///
-/// The histogram divides the data range into bins and counts the frequency of values
-/// falling into each bin. This implementation uses percentile-based binning (P5-P95)
-/// to handle outliers gracefully while preserving tail information in dedicated bins.
+/// The histogram divides the data range into bins and counts the frequency of
+/// values falling into each bin. This implementation uses percentile-based binning
+/// (P5-P95) to handle outliers gracefully while preserving tail information in
+/// dedicated bins.
 #[derive(Debug, Clone)]
 pub struct Histogram {
-    /// The bins comprising the histogram. May include underflow and overflow bins
-    /// at the start and end to capture values outside the main range.
+    /// The bins comprising the histogram. May include underflow and overflow bins at
+    /// the start and end to capture values outside the main range.
     pub bins: Vec<HistogramBin>,
 }
 
 /// A single bin in a histogram.
 ///
-/// Each bin represents a range of values and the count of data points falling within that range.
+/// Each bin represents a range of values and the count of data points falling
+/// within that range.
 #[derive(Debug, Clone)]
 pub struct HistogramBin {
     /// The range of values covered by this bin (inclusive start, exclusive end).
@@ -30,16 +32,21 @@ impl Histogram {
     ///
     /// This method automatically sorts the input values and creates a histogram with
     /// percentile-based binning. The main histogram range covers P5-P95 to avoid
-    /// distortion from outliers, with additional underflow/overflow bins capturing
-    /// the tails of the distribution.
+    /// distortion from outliers, with additional underflow/overflow bins capturing the
+    /// tails of the distribution.
     ///
     /// # Arguments
     ///
-    /// * `values` - The data points to create the histogram from. Will be sorted internally.
-    /// * `num_bins` - The number of main bins to create (excluding underflow/overflow bins).
-    /// * `explicit_min` - If provided, overrides the minimum value for histogram bounds.
-    /// * `explicit_max` - If provided, overrides the maximum value for histogram bounds.
-    /// * `bin_width_unit` - If provided, aligns bin widths to multiples of this unit for cleaner display.
+    /// * `values` - The data points to create the histogram from. Will be sorted
+    ///   internally.
+    /// * `num_bins` - The number of main bins to create (excluding underflow/overflow
+    ///   bins).
+    /// * `explicit_min` - If provided, overrides the minimum value for histogram
+    ///   bounds.
+    /// * `explicit_max` - If provided, overrides the maximum value for histogram
+    ///   bounds.
+    /// * `bin_width_unit` - If provided, aligns bin widths to multiples of this unit
+    ///   for cleaner display.
     ///
     /// # Returns
     ///
@@ -77,16 +84,20 @@ impl Histogram {
 
     /// Creates a histogram from pre-sorted values.
     ///
-    /// This is an optimized version that skips the sorting step.
-    /// Use this when you already have sorted data to avoid unnecessary work.
+    /// This is an optimized version that skips the sorting step. Use this when you
+    /// already have sorted data to avoid unnecessary work.
     ///
     /// # Arguments
     ///
     /// * `sorted_values` - Values sorted in ascending order
-    /// * `num_bins` - The number of main bins to create (excluding underflow/overflow bins).
-    /// * `explicit_min` - If provided, overrides the minimum value for histogram bounds.
-    /// * `explicit_max` - If provided, overrides the maximum value for histogram bounds.
-    /// * `bin_width_unit` - If provided, aligns bin widths to multiples of this unit for cleaner display.
+    /// * `num_bins` - The number of main bins to create (excluding underflow/overflow
+    ///   bins).
+    /// * `explicit_min` - If provided, overrides the minimum value for histogram
+    ///   bounds.
+    /// * `explicit_max` - If provided, overrides the maximum value for histogram
+    ///   bounds.
+    /// * `bin_width_unit` - If provided, aligns bin widths to multiples of this unit
+    ///   for cleaner display.
     ///
     /// # Returns
     ///

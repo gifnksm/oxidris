@@ -40,9 +40,9 @@ impl Runtime {
     ///
     /// 1. Calls `app.init()` for initialization
     /// 2. Runs the event loop until `app.should_exit()` returns true
-    ///    - `Event::Tick`: calls `app.update()`
-    ///    - `Event::Render`: calls `app.draw()`
-    ///    - `Event::Crossterm`: calls `app.handle_event()`
+    ///    * `Event::Tick`: calls `app.update()`
+    ///    * `Event::Render`: calls `app.draw()`
+    ///    * `Event::Crossterm`: calls `app.handle_event()`
     pub fn run<A>(mut self, app: &mut A) -> io::Result<()>
     where
         A: App,

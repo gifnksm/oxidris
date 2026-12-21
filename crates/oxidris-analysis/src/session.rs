@@ -1,17 +1,17 @@
 //! Session data structures for training data collection
 //!
-//! This module provides data structures for representing gameplay sessions
-//! and board states captured during training data generation.
+//! This module provides data structures for representing gameplay sessions and
+//! board states captured during training data generation.
 //!
 //! # Overview
 //!
-//! Training data consists of game sessions played by various evaluators,
-//! with board states captured at each turn. This data is used for:
+//! Training data consists of game sessions played by various evaluators, with board
+//! states captured at each turn. This data is used for:
 //!
-//! - Computing feature statistics and normalization parameters
-//! - Training AI models via genetic algorithms
-//! - Analyzing feature distributions and survival patterns
-//! - Validating evaluator performance
+//! * Computing feature statistics and normalization parameters
+//! * Training AI models via genetic algorithms
+//! * Analyzing feature distributions and survival patterns
+//! * Validating evaluator performance
 //!
 //! # Data Structure
 //!
@@ -31,11 +31,11 @@
 //!
 //! Sessions may end in two ways:
 //!
-//! - **Game Over** (`is_game_over = true`): Board reached terminal state
-//! - **Max Turns** (`is_game_over = false`): Survived to turn limit (censored)
+//! * **Game Over** (`is_game_over = true`): Board reached terminal state
+//! * **Max Turns** (`is_game_over = false`): Survived to turn limit (censored)
 //!
-//! Censored data must be handled properly in survival analysis using
-//! Kaplan-Meier estimation (see [`survival`](crate::survival) module).
+//! Censored data must be handled properly in survival analysis using Kaplan-Meier
+//! estimation (see [`survival`](crate::survival) module).
 //!
 //! # Serialization
 //!
@@ -57,6 +57,8 @@
 //! ```
 //!
 //! # Examples
+//!
+//! Work with individual sessions through a collection of recorded gameplay data.
 //!
 //! ## Working with Session Data
 //!
@@ -111,10 +113,11 @@
 use oxidris_engine::{BitBoard, Piece};
 use serde::{Deserialize, Serialize};
 
-/// Collection of game sessions with board states captured during training data generation.
+/// Collection of game sessions with board states captured during training data
+/// generation.
 ///
-/// This structure represents the output of the `generate-boards` command, containing
-/// multiple game sessions played by various placement evaluators.
+/// This structure represents the output of the `generate-boards` command,
+/// containing multiple game sessions played by various placement evaluators.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct SessionCollection {
     /// Total number of board states captured across all sessions
@@ -127,8 +130,8 @@ pub struct SessionCollection {
 
 /// Data for a single game session, including all captured board states.
 ///
-/// Each session represents one complete game played by a specific placement evaluator,
-/// either ending in game over or reaching the maximum turn limit.
+/// Each session represents one complete game played by a specific placement
+/// evaluator, either ending in game over or reaching the maximum turn limit.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct SessionData {
     /// Name of the placement evaluator used in this session
@@ -143,8 +146,8 @@ pub struct SessionData {
 
 /// A captured board state with the piece that was placed on it.
 ///
-/// Represents a single training data point, containing the board state before
-/// a piece placement and the piece that was actually placed by the evaluator.
+/// Represents a single training data point, containing the board state before a
+/// piece placement and the piece that was actually placed by the evaluator.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct BoardAndPlacement {
     /// Turn number when this board state was captured (0-indexed)

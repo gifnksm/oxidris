@@ -6,9 +6,9 @@ use super::{
 
 /// A single cell in the block board representation.
 ///
-/// Used for rendering and visual representation of the game state.
-/// Unlike [`BitBoard`](super::bit_board::BitBoard) which uses bits for collision detection,
-/// `Block` stores semantic information about what occupies each cell.
+/// Used for rendering and visual representation of the game state. Unlike
+/// [`BitBoard`](super::bit_board::BitBoard) which uses bits for collision
+/// detection, `Block` stores semantic information about what occupies each cell.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 #[repr(u8)]
 pub enum Block {
@@ -32,8 +32,8 @@ impl Block {
 
 /// A single row in the block board representation.
 ///
-/// Stores a row of cells with the same layout as [`BitBoard`](super::bit_board::BitBoard)
-/// for coordinate compatibility.
+/// Stores a row of cells with the same layout as
+/// [`BitBoard`](super::bit_board::BitBoard) for coordinate compatibility.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct BlockRow {
     cells: [Block; TOTAL_WIDTH],
@@ -67,18 +67,19 @@ impl BlockRow {
 ///
 /// `BlockBoard` stores the board state as individual cells, making it suitable for:
 ///
-/// - **Rendering**: Each cell knows its type (empty, wall, piece kind)
-/// - **Visual effects**: Can render ghost pieces (drop preview)
-/// - **Analysis**: Easy to inspect individual cells
+/// * **Rendering**: Each cell knows its type (empty, wall, piece kind)
+/// * **Visual effects**: Can render ghost pieces (drop preview)
+/// * **Analysis**: Easy to inspect individual cells
 ///
 /// This complements [`BitBoard`](super::bit_board::BitBoard) which is optimized for
 /// collision detection. Both use the same coordinate system and sentinel layout.
 ///
 /// # Layout
 ///
-/// - **Total dimensions**: 14×24 (includes 2-cell sentinel margins)
-/// - **Playable area**: 10×20 (standard Tetris)
-/// - **Coordinate compatibility**: Matches [`BitBoard`](super::bit_board::BitBoard) exactly
+/// * **Total dimensions**: 14×24 (includes 2-cell sentinel margins)
+/// * **Playable area**: 10×20 (standard Tetris)
+/// * **Coordinate compatibility**: Matches [`BitBoard`](super::bit_board::BitBoard)
+///   exactly
 ///
 /// # Example
 ///
@@ -159,7 +160,8 @@ impl BlockBoard {
     /// Fills a single cell on the board with the specified block.
     ///
     /// Coordinates use the internal coordinate system (including sentinel margins),
-    /// matching `BitBoard::occupied_cell_positions()` and `Piece::occupied_positions()`.
+    /// matching `BitBoard::occupied_cell_positions()` and
+    /// `Piece::occupied_positions()`.
     pub fn fill_block_at(&mut self, x: usize, y: usize, block: Block) {
         self.rows[y].cells[x] = block;
     }
@@ -187,8 +189,8 @@ impl BlockBoard {
 
     /// Clears filled lines and returns the number of lines cleared.
     ///
-    /// A line is filled when all playable cells contain non-empty blocks.
-    /// Cleared lines are removed and rows above shift down.
+    /// A line is filled when all playable cells contain non-empty blocks. Cleared lines
+    /// are removed and rows above shift down.
     ///
     /// # Returns
     ///

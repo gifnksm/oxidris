@@ -1,9 +1,9 @@
 //! Table-based feature transformation using lookup tables
 //!
-//! This module provides [`TableTransform`], a feature transformation that maps
-//! raw feature values to pre-computed values via a lookup table. This is primarily
-//! used for Kaplan-Meier survival-based transformations where each feature value
-//! maps to its median survival time.
+//! This module provides [`TableTransform`], a feature transformation that maps raw
+//! feature values to pre-computed values via a lookup table. This is primarily used
+//! for Kaplan-Meier survival-based transformations where each feature value maps to
+//! its median survival time.
 //!
 //! # Overview
 //!
@@ -56,7 +56,8 @@ use crate::{
 ///
 /// # Type Parameters
 ///
-/// * `S` - The underlying feature source type (e.g., [`NumHoles`](crate::board_feature::source::NumHoles))
+/// * `S` - The underlying feature source type (e.g.,
+///   [`NumHoles`](crate::board_feature::source::NumHoles))
 ///
 /// # Transform Behavior
 ///
@@ -99,8 +100,8 @@ pub struct TableTransform<S> {
 
 /// Parameters for table-based feature transformation
 ///
-/// Contains the lookup table and normalization ranges for transforming
-/// raw feature values into normalized scores.
+/// Contains the lookup table and normalization ranges for transforming raw feature
+/// values into normalized scores.
 ///
 /// # Invariants
 ///

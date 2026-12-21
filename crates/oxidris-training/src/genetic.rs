@@ -1,38 +1,47 @@
 //! Genetic algorithm implementation for evolving feature weights.
 //!
-//! This module implements a genetic algorithm (GA) that evolves populations of feature
-//! weights to maximize fitness scores. The GA uses tournament selection, BLX-α crossover,
-//! and Gaussian mutation to create new generations.
+//! This module implements a genetic algorithm (GA) that evolves populations of
+//! feature weights to maximize fitness scores. The GA uses tournament selection,
+//! BLX-α crossover, and Gaussian mutation to create new generations.
 //!
 //! # Algorithm Overview
 //!
 //! The genetic algorithm follows this cycle:
 //!
-//! 1. **Evaluate Fitness** - Each individual plays game sessions and receives a fitness score
-//! 2. **Elite Selection** - Top performers are preserved unchanged in the next generation
-//! 3. **Tournament Selection** - Select parents for reproduction using tournament selection
+//! 1. **Evaluate Fitness** - Each individual plays game sessions and receives a
+//!    fitness score
+//! 2. **Elite Selection** - Top performers are preserved unchanged in the next
+//!    generation
+//! 3. **Tournament Selection** - Select parents for reproduction using tournament
+//!    selection
 //! 4. **Crossover (BLX-α)** - Combine two parents' weights to create offspring
 //! 5. **Mutation** - Apply random Gaussian noise to weights
 //! 6. **Normalization** - Normalize weights to sum to 1.0 (L1 normalization)
 //!
 //! # Key Components
 //!
-//! - [`Individual`] - A single candidate solution (set of feature weights + fitness score)
-//! - [`Population`] - Collection of individuals evaluated together
-//! - [`PopulationEvolver`] - Controls evolution parameters (selection, crossover, mutation)
+//! * [`Individual`] - A single candidate solution (set of feature weights + fitness
+//!   score)
+//! * [`Population`] - Collection of individuals evaluated together
+//! * [`PopulationEvolver`] - Controls evolution parameters (selection, crossover,
+//!   mutation)
 //!
 //! # Genetic Operators
 //!
+//! Each generation selects parents by fitness, recombines their weights, and
+//! applies random mutations.
+//!
 //! ## Tournament Selection
 //!
-//! Randomly select K individuals and choose the one with highest fitness. This creates
-//! selection pressure while maintaining diversity (larger K = stronger pressure).
+//! Randomly select K individuals and choose the one with highest fitness. This
+//! creates selection pressure while maintaining diversity (larger K = stronger
+//! pressure).
 //!
-//! ## BLX-α Crossover
+//! ## `BLX-α` Crossover
 //!
-//! Blend crossover that interpolates between two parent weights with exploration beyond
-//! the parent range (α controls exploration distance). Produces offspring that can explore
-//! regions near both parents.
+//! Blend crossover that interpolates between two parent weights with exploration
+//! beyond the parent range (α controls exploration distance). Produces offspring
+//! that can explore regions near both parents.
 //!
 //! ## Gaussian Mutation
 //!
@@ -71,41 +80,46 @@
 //!
 //! # Design Decisions
 //!
+//! Training constrains candidate weights so their scale stays comparable across
+//! generations.
+//!
 //! ## L1 Weight Normalization
 //!
-//! All weights are normalized to sum to 1.0 (L1 normalization) after initialization and
-//! after each genetic operation. This serves multiple purposes:
+//! All weights are normalized to sum to 1.0 (L1 normalization) after initialization
+//! and after each genetic operation. This serves multiple purposes:
 //!
-//! - **Scale invariance**: Eliminates redundant solutions where weights differ only by a
-//!   constant multiplier (e.g., `[1, 2, 3]` and `[2, 4, 6]` produce identical placement
-//!   rankings). This reduces the search space and helps the GA converge faster.
-//! - **Comparability**: Ensures fitness scores across individuals reflect strategy differences
-//!   rather than weight magnitude differences.
-//! - **Bounded growth**: Prevents any single feature weight from growing unbounded, which
-//!   could make other features irrelevant.
+//! * **Scale invariance**: Eliminates redundant solutions where weights differ only
+//!   by a constant multiplier (e.g., `[1, 2, 3]` and `[2, 4, 6]` produce identical
+//!   placement rankings). This reduces the search space and helps the GA converge
+//!   faster.
+//! * **Comparability**: Ensures fitness scores across individuals reflect strategy
+//!   differences rather than weight magnitude differences.
+//! * **Bounded growth**: Prevents any single feature weight from growing unbounded,
+//!   which could make other features irrelevant.
 //!
 //! ## Parameter Control
 //!
 //! Evolution parameters (mutation rate, tournament size, etc.) are provided via
-//! `PopulationEvolver` for each generation. The algorithm itself does not automatically
-//! adapt parameters, but callers can implement adaptive strategies by creating different
-//! evolver instances per generation (e.g., reducing mutation rate over time).
+//! `PopulationEvolver` for each generation. The algorithm itself does not
+//! automatically adapt parameters, but callers can implement adaptive strategies by
+//! creating different evolver instances per generation (e.g., reducing mutation
+//! rate over time).
 //!
 //! # Current Limitations
 //!
-//! - **No automatic parameter adaptation**: The algorithm does not automatically adjust
-//!   mutation rates or selection pressure based on population state. Adaptive strategies
-//!   must be implemented externally by the caller (creating different evolver instances
-//!   per generation)
-//! - **Limited diversity maintenance**: Only elitism and tournament selection maintain
-//!   diversity; no explicit diversity preservation mechanisms (e.g., fitness sharing,
-//!   crowding)
-//! - **No restart mechanism**: If the population converges to a local optimum, there's
-//!   no automatic restart or perturbation strategy
-//! - **Single-objective only**: Implementation assumes scalar fitness values; cannot
-//!   handle multi-objective optimization (e.g., Pareto fronts)
-//! - **No parameter guidance**: Choosing appropriate values for tournament size, mutation
-//!   rates, etc. requires manual experimentation
+//! * **No automatic parameter adaptation**: The algorithm does not automatically
+//!   adjust mutation rates or selection pressure based on population state.
+//!   Adaptive strategies must be implemented externally by the caller (creating
+//!   different evolver instances per generation)
+//! * **Limited diversity maintenance**: Only elitism and tournament selection
+//!   maintain diversity; no explicit diversity preservation mechanisms (e.g.,
+//!   fitness sharing, crowding)
+//! * **No restart mechanism**: If the population converges to a local optimum,
+//!   there's no automatic restart or perturbation strategy
+//! * **Single-objective only**: Implementation assumes scalar fitness values;
+//!   cannot handle multi-objective optimization (e.g., Pareto fronts)
+//! * **No parameter guidance**: Choosing appropriate values for tournament size,
+//!   mutation rates, etc. requires manual experimentation
 //!
 //! See the crate-level documentation for broader training system limitations.
 
@@ -163,8 +177,8 @@ impl Individual {
 
     /// Returns the fitness score for this individual.
     ///
-    /// Fitness is computed by playing game sessions and evaluating performance.
-    /// Higher fitness means better performance.
+    /// Fitness is computed by playing game sessions and evaluating performance. Higher
+    /// fitness means better performance.
     #[must_use]
     pub fn fitness(&self) -> f32 {
         self.fitness
@@ -218,8 +232,8 @@ impl Population {
     /// Evaluates fitness for all individuals in parallel.
     ///
     /// Each individual plays game sessions using its weights and receives a fitness
-    /// score from the session evaluator. After evaluation, individuals are sorted
-    /// by fitness in descending order (best first).
+    /// score from the session evaluator. After evaluation, individuals are sorted by
+    /// fitness in descending order (best first).
     ///
     /// # Arguments
     ///
@@ -250,8 +264,8 @@ impl Population {
 
     /// Computes descriptive statistics for each weight across all individuals.
     ///
-    /// Returns statistics (mean, std, min, max, etc.) for each feature weight,
-    /// useful for analyzing population diversity and convergence.
+    /// Returns statistics (mean, std, min, max, etc.) for each feature weight, useful
+    /// for analyzing population diversity and convergence.
     #[must_use]
     pub fn compute_weight_stats(&self) -> Vec<DescriptiveStats> {
         (0..self.board_features.len())
@@ -264,8 +278,8 @@ impl Population {
 
     /// Computes descriptive statistics for fitness across all individuals.
     ///
-    /// Returns statistics for the entire population's fitness distribution,
-    /// useful for tracking training progress.
+    /// Returns statistics for the entire population's fitness distribution, useful for
+    /// tracking training progress.
     #[must_use]
     pub fn compute_fitness_stats(&self) -> DescriptiveStats {
         DescriptiveStats::new(self.individuals.iter().map(|ind| ind.fitness)).unwrap()
@@ -296,7 +310,8 @@ impl PopulationEvolver {
     /// Evolves the population to create the next generation.
     ///
     /// 1. Preserves top `elite_count` individuals unchanged
-    /// 2. Creates remaining individuals through tournament selection, crossover, and mutation
+    /// 2. Creates remaining individuals through tournament selection, crossover, and
+    ///    mutation
     /// 3. All new weights are L1-normalized
     ///
     /// # Arguments
@@ -355,9 +370,9 @@ impl PopulationEvolver {
 
 /// Selects an individual using tournament selection.
 ///
-/// Randomly selects `tournament_size` individuals and returns the one with
-/// the highest fitness. Larger tournament sizes create stronger selection
-/// pressure toward high-fitness individuals.
+/// Randomly selects `tournament_size` individuals and returns the one with the
+/// highest fitness. Larger tournament sizes create stronger selection pressure
+/// toward high-fitness individuals.
 ///
 /// # Arguments
 ///

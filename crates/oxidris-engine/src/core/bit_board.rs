@@ -25,14 +25,15 @@ const PLAYABLE_MASK: u16 = FULL_ROW_MASK & !SENTINEL_MASK;
 
 /// Single row in the bit board representation.
 ///
-/// Stores one row of the board as a 16-bit bitmask where each bit represents a cell.
+/// Stores one row of the board as a 16-bit bitmask where each bit represents a
+/// cell.
 ///
 /// # Bit Layout (LSB to MSB)
 ///
-/// - Bits 0-1: Left sentinel (walls)
-/// - Bits 2-11: Playable area (10 cells)
-/// - Bits 12-13: Right sentinel (walls)
-/// - Bits 14-15: Unused (padding)
+/// * Bits 0-1: Left sentinel (walls)
+/// * Bits 2-11: Playable area (10 cells)
+/// * Bits 12-13: Right sentinel (walls)
+/// * Bits 14-15: Unused (padding)
 ///
 /// Sentinel bits are always set to 1 to simplify collision detection.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -87,10 +88,12 @@ impl BitRow {
         })
     }
 
-    /// Iterates over all occupied playable cells in the row, returning their x coordinate.
+    /// Iterates over all occupied playable cells in the row, returning their x
+    /// coordinate.
     ///
-    /// The returned x coordinates are in the internal coordinate system (including sentinel
-    /// margins), matching the coordinate system used by [`Piece`] and [`BlockBoard`].
+    /// The returned x coordinates are in the internal coordinate system (including
+    /// sentinel margins), matching the coordinate system used by [`Piece`] and
+    /// [`BlockBoard`].
     ///
     /// [`Piece`]: crate::Piece
     /// [`BlockBoard`]: crate::BlockBoard
@@ -105,26 +108,29 @@ impl BitRow {
 
 /// `BitBoard` for fast collision detection and line clearing.
 ///
-/// Each row is represented as a u16, where each bit represents a cell.
-/// Bit layout (LSB to MSB, bit N corresponds to x=N):
-/// - Bits 0-1: left sentinel (walls, x=0,1)
-/// - Bits 2-11: playable area (10 cells, x=2-11)
-/// - Bits 12-13: right sentinel (walls, x=12,13)
-/// - Bits 14-15: unused (padding)
+/// Each row is represented as a u16, where each bit represents a cell. Bit layout
+/// (LSB to MSB, bit N corresponds to x=N):
 ///
-/// # Board layout with 2-cell sentinel borders
+/// * Bits 0-1: left sentinel (walls, x=0,1)
+/// * Bits 2-11: playable area (10 cells, x=2-11)
+/// * Bits 12-13: right sentinel (walls, x=12,13)
+/// * Bits 14-15: unused (padding)
+///
+/// # Board Layout with 2-Cell Sentinel Borders
 ///
 /// The board uses 2-cell sentinel borders on all sides instead of 1-cell borders.
-/// This design accommodates the 4x4 grid positioning system used by all Tetris pieces.
+/// This design accommodates the 4x4 grid positioning system used by all Tetris
+/// pieces.
 ///
-/// ## Why 2 cells instead of 1?
+/// ## Why 2 Cells Instead of 1?
 ///
-/// All pieces use 4x4 grids for positioning and collision detection. The I-piece has
-/// 2 consecutive empty columns adjacent to its cell, while other pieces have at most
-/// 1 empty column in any direction. This means the I-piece needs more border space
-/// to move naturally near board edges.
+/// All pieces use 4x4 grids for positioning and collision detection. The I-piece
+/// has 2 consecutive empty columns adjacent to its cell, while other pieces have at
+/// most 1 empty column in any direction. This means the I-piece needs more border
+/// space to move naturally near board edges.
 ///
-/// ## The vertical I-piece occupies this 4x4 grid pattern:
+/// ## The Vertical I-Piece Occupies This 4×4 Grid Pattern
+///
 /// ```text
 /// (. = empty, I = I-piece cell, W = wall)
 ///  [.  I  .  .]
@@ -133,7 +139,8 @@ impl BitRow {
 ///  [.  I  .  .]
 /// ```
 ///
-/// ## Problem with 1-cell border (showing 4x4 grid constraints):
+/// ## Problem with 1-Cell Border (Showing 4×4 Grid Constraints)
+///
 /// ```text
 ///             0  1  2  3  4  5  6  7  8  9 10 11
 /// Board:      W  .  .  .  .  .  .  .  .  .  .  W    ← 10-column playable area (column 1 to 10)
@@ -143,7 +150,8 @@ impl BitRow {
 ///               The I-piece cannot reach right most columns due to 4x4 grid constraint
 /// ```
 ///
-/// ## Solution with 2-cell border:
+/// ## Solution with 2-Cell Border
+///
 /// ```text
 ///             0  1  2  3  4  5  6  7  8  9 10 11 12 13
 /// Board:      W  W  .  .  .  .  .  .  .  .  .  .  W  W   ← 10-column playable area (column 2 to 11)
@@ -284,8 +292,8 @@ impl BitBoard {
 
     /// Locks a piece onto the board by setting its occupied cells.
     ///
-    /// This is called when a piece has reached its final position and should
-    /// become part of the static board state.
+    /// This is called when a piece has reached its final position and should become
+    /// part of the static board state.
     pub fn fill_piece(&mut self, piece: Piece) {
         let x0 = piece.position().x();
         let y0 = piece.position().y();
@@ -316,10 +324,10 @@ impl BitBoard {
         count
     }
 
-    /// Creates a `BitBoard` from ASCII art representation for testing.
-    /// '#' represents an occupied cell, '.' represents an empty cell.
-    /// The board should be 10 columns wide and up to 20 rows tall.
-    /// Rows are specified from top to bottom (row 0 at top).
+    /// Creates a `BitBoard` from ASCII art representation for testing. '#' represents
+    /// an occupied cell, '.' represents an empty cell. The board should be 10 columns
+    /// wide and up to 20 rows tall. Rows are specified from top to bottom (row 0 at
+    /// top).
     #[must_use]
     pub fn from_ascii(art: &str) -> Self {
         let mut board = Self::INITIAL;

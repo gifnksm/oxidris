@@ -15,15 +15,16 @@ use crate::schema::record::{PlayerInfo, RecordedSession, TurnRecord};
 
 /// A wrapper around [`GameSession`] that automatically records piece placements.
 ///
-/// This type provides the same gameplay API as `GameSession`, but tracks each
-/// piece placement for later replay or analysis. Use [`into_history`](Self::into_history)
+/// This type provides the same gameplay API as `GameSession`, but tracks each piece
+/// placement for later replay or analysis. Use [`into_history`](Self::into_history)
 /// to extract the recorded history after the game ends.
 ///
 /// # Recording Mechanism
 ///
-/// Before each operation that may complete a piece placement (`hard_drop_and_complete`,
-/// `increment_frame`), the current board state and falling piece are captured.
-/// If the turn number changes after the operation, the snapshot is recorded.
+/// Before each operation that may complete a piece placement
+/// (`hard_drop_and_complete`, `increment_frame`), the current board state and
+/// falling piece are captured. If the turn number changes after the operation, the
+/// snapshot is recorded.
 #[derive(Debug)]
 pub struct RecordingSession {
     session: GameSession,
@@ -32,11 +33,11 @@ pub struct RecordingSession {
 
 /// Provides read-only access to the underlying `GameSession`.
 ///
-/// # Why `DerefMut` is NOT implemented
+/// # Why `DerefMut` Is NOT Implemented
 ///
 /// `DerefMut` must NOT be implemented for this type. Mutable operations on
-/// `GameSession` (like `hard_drop_and_complete`, `increment_frame`) must go
-/// through `RecordingSession`'s methods to ensure piece placements are recorded.
+/// `GameSession` (like `hard_drop_and_complete`, `increment_frame`) must go through
+/// `RecordingSession`'s methods to ensure piece placements are recorded.
 /// Implementing `DerefMut` would allow bypassing the recording logic.
 impl Deref for RecordingSession {
     type Target = GameSession;
@@ -63,8 +64,8 @@ impl RecordingSession {
 
     /// Consumes the session and returns the recorded history.
     ///
-    /// This method captures the final game statistics before returning.
-    /// The returned [`SessionHistory`] can be saved to a file using [`SessionHistory::save`].
+    /// This method captures the final game statistics before returning. The returned
+    /// [`SessionHistory`] can be saved to a file using [`SessionHistory::save`].
     pub fn into_history(mut self) -> SessionHistory {
         // record current turn
         let snapshot = self.capture_snapshot();
@@ -75,9 +76,10 @@ impl RecordingSession {
 
     /// Returns the recorded history without consuming the session.
     ///
-    /// This method captures the current game statistics and returns a snapshot
-    /// of the recording history. Useful for in-game replay without ending the session.
-    /// The returned [`SessionHistory`] can be saved to a file using [`SessionHistory::save`].
+    /// This method captures the current game statistics and returns a snapshot of the
+    /// recording history. Useful for in-game replay without ending the session. The
+    /// returned [`SessionHistory`] can be saved to a file using
+    /// [`SessionHistory::save`].
     pub fn to_history(&self) -> SessionHistory {
         // record current turn
         let snapshot = self.capture_snapshot();
@@ -147,13 +149,14 @@ impl RecordingSession {
 /// Recorded history of a game session.
 ///
 /// Contains all the information needed to replay a game session:
-/// - The random seed for deterministic piece generation
-/// - Player information (manual or AI with model data)
-/// - Final game statistics
-/// - A ring buffer of recent turn records
 ///
-/// This type is created by [`RecordingSession::into_history`] and can be
-/// saved to a file using [`save`](Self::save).
+/// * The random seed for deterministic piece generation
+/// * Player information (manual or AI with model data)
+/// * Final game statistics
+/// * A ring buffer of recent turn records
+///
+/// This type is created by [`RecordingSession::into_history`] and can be saved to a
+/// file using [`save`](Self::save).
 #[derive(Debug, Clone)]
 pub struct SessionHistory {
     seed: PieceSeed,
@@ -202,8 +205,8 @@ impl SessionHistory {
 
     /// Saves the recorded session to a JSON file.
     ///
-    /// The filename is automatically generated based on the player type and
-    /// current timestamp: `{player}_{YYYYMMDD_HHMMSS}.json`
+    /// The filename is automatically generated based on the player type and current
+    /// timestamp: `{player}_{YYYYMMDD_HHMMSS}.json`
     ///
     /// # Arguments
     ///
@@ -245,8 +248,8 @@ impl SessionHistory {
 
 /// A fixed-capacity ring buffer that overwrites oldest entries when full.
 ///
-/// Used to limit memory usage when recording long game sessions.
-/// When the buffer reaches capacity, new entries replace the oldest ones.
+/// Used to limit memory usage when recording long game sessions. When the buffer
+/// reaches capacity, new entries replace the oldest ones.
 #[derive(Debug, Clone)]
 struct RingBuffer<T> {
     capacity: usize,

@@ -2,14 +2,15 @@
 //!
 //! This crate implements a three-level evaluation architecture:
 //!
-//! 1. **Placement Evaluation** ([`placement_evaluator`]) - Scores individual piece placements
-//!    using feature extraction, transformation, normalization, and weighted evaluation.
-//!
-//! 2. **Turn Evaluation** ([`turn_evaluator`]) - Selects the best placement for the current
-//!    turn by evaluating all valid placements and choosing the highest-scoring option.
-//!
-//! 3. **Session Evaluation** ([`session_evaluator`]) - Evaluates entire game sessions using
-//!    fitness functions (Aggro/Defensive) for training the genetic algorithm.
+//! 1. **Placement Evaluation** ([`placement_evaluator`]) - Scores individual piece
+//!    placements using feature extraction, transformation, normalization, and
+//!    weighted evaluation.
+//! 2. **Turn Evaluation** ([`turn_evaluator`]) - Selects the best placement for the
+//!    current turn by evaluating all valid placements and choosing the
+//!    highest-scoring option.
+//! 3. **Session Evaluation** ([`session_evaluator`]) - Evaluates entire game
+//!    sessions using fitness functions (Aggro/Defensive) for training the genetic
+//!    algorithm.
 //!
 //! # Architecture
 //!
@@ -21,34 +22,40 @@
 //! Placement Evaluation (score single placement)
 //! ```
 //!
-//! The placement evaluator extracts and processes board features ([`board_feature`], 15 features
-//! covering survival, structure, and score aspects) to produce a score for each placement.
+//! The placement evaluator extracts and processes board features
+//! ([`board_feature`], 15 features covering survival, structure, and score aspects)
+//! to produce a score for each placement.
 //!
 //! # Supporting Modules
 //!
-//! - [`board_analysis`] - Lazy-evaluated board metrics (heights, holes, transitions, etc.)
-//!   used by features to extract raw values efficiently
-//! - [`placement_analysis`] - Analyzes board state after piece placement (combines line clears
-//!   with board analysis)
+//! * [`board_analysis`] - Lazy-evaluated board metrics (heights, holes,
+//!   transitions, etc.) used by features to extract raw values efficiently
+//! * [`placement_analysis`] - Analyzes board state after piece placement (combines
+//!   line clears with board analysis)
 //!
 //! # Design Principles
 //!
+//! The evaluator extracts board features and scores placements separately from the
+//! training process.
+//!
 //! ## Data-Driven Evaluation
 //!
-//! Features use percentile-based normalization (P05-P95) computed from actual gameplay data.
-//! This makes the evaluation robust to outliers and grounded in real game behavior.
+//! Features use percentile-based normalization (P05-P95) computed from actual
+//! gameplay data. This makes the evaluation robust to outliers and grounded in real
+//! game behavior.
 //!
 //! ## Separation of Concerns
 //!
-//! - **Features** measure board properties (what is the state?)
-//! - **Placement Evaluator** scores placements (how good is this placement?)
-//! - **Turn Evaluator** selects moves (which placement should I choose?)
-//! - **Session Evaluator** defines objectives (what makes a good game?)
+//! * **Features** measure board properties (what is the state?)
+//! * **Placement Evaluator** scores placements (how good is this placement?)
+//! * **Turn Evaluator** selects moves (which placement should I choose?)
+//! * **Session Evaluator** defines objectives (what makes a good game?)
 //!
 //! ## Linear Evaluation Model
 //!
-//! Placement scores are computed as weighted sums of normalized features. This is simple,
-//! interpretable, and fast, but cannot capture feature interactions (non-linear relationships).
+//! Placement scores are computed as weighted sums of normalized features. This is
+//! simple, interpretable, and fast, but cannot capture feature interactions
+//! (non-linear relationships).
 //!
 //! # Example: Using the Evaluator
 //!
@@ -73,11 +80,13 @@
 //!
 //! # Current Limitations
 //!
-//! - **Linear transformation**: Most features use linear transformation (`raw as f32`), which
-//!   doesn't capture non-linear relationships between feature values and survival time.
-//! - **Feature redundancy**: Some survival features are duplicated with different normalization
-//!   ranges to approximate non-linearity (ad-hoc solution).
-//! - **No feature interactions**: Linear weighted sum cannot capture interactions between features.
+//! * **Linear transformation**: Most features use linear transformation
+//!   (`raw as f32`), which doesn't capture non-linear relationships between feature
+//!   values and survival time.
+//! * **Feature redundancy**: Some survival features are duplicated with different
+//!   normalization ranges to approximate non-linearity (ad-hoc solution).
+//! * **No feature interactions**: Linear weighted sum cannot capture interactions
+//!   between features.
 //!
 //! See the project documentation for ongoing improvements and design discussions.
 

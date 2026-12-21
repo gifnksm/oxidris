@@ -9,27 +9,29 @@ use crate::{
 
 /// Discrete bonus for line clears with strong emphasis on 4-line tetrises.
 ///
-/// This feature encourages clearing multiple lines in a single placement, with strong
-/// preference for 4-line clears (tetrises). This is a per-placement action reward,
-/// not a cumulative board state metric.
+/// This feature encourages clearing multiple lines in a single placement, with
+/// strong preference for 4-line clears (tetrises). This is a per-placement action
+/// reward, not a cumulative board state metric.
 ///
 /// # Transform
 ///
 /// Discrete mapping with exponential weighting:
-/// - 0 lines → 0.0 (no reward)
-/// - 1 line → 0.0 (singles discouraged to avoid inefficient clearing)
-/// - 2 lines → 1.0 (doubles: minor reward)
-/// - 3 lines → 2.0 (triples: moderate reward)
-/// - 4 lines → 6.0 (tetrises: major reward, 6× doubles)
 ///
-/// The reward structure strongly favors tetrises to align with optimal Tetris strategy,
-/// where maximizing 4-line clears yields both higher scores and better board states.
+/// * 0 lines → 0.0 (no reward)
+/// * 1 line → 0.0 (singles discouraged to avoid inefficient clearing)
+/// * 2 lines → 1.0 (doubles: minor reward)
+/// * 3 lines → 2.0 (triples: moderate reward)
+/// * 4 lines → 6.0 (tetrises: major reward, 6× doubles)
+///
+/// The reward structure strongly favors tetrises to align with optimal Tetris
+/// strategy, where maximizing 4-line clears yields both higher scores and better
+/// board states.
 ///
 /// # Normalization
 ///
-/// - Range: [0.0, 6.0] (transformed range)
-/// - Signal: Positive (more lines cleared is better)
-/// - Linear scaling within the transformed range
+/// * Range: [0.0, 6.0] (transformed range)
+/// * Signal: Positive (more lines cleared is better)
+/// * Linear scaling within the transformed range
 #[derive(Debug, Clone)]
 pub struct LineClearBonus<S> {
     id: String,
@@ -84,13 +86,15 @@ where
 
 /// Smooth reward for optimal I-piece well setup at board edges.
 ///
-/// This feature encourages building single-column wells at the board edges (leftmost
-/// or rightmost columns) at optimal depth for efficient tetris (4-line clear) execution.
-/// Rewards wells around depth 4 while discouraging wells that are too shallow or too deep.
+/// This feature encourages building single-column wells at the board edges
+/// (leftmost or rightmost columns) at optimal depth for efficient tetris (4-line
+/// clear) execution. Rewards wells around depth 4 while discouraging wells that are
+/// too shallow or too deep.
 ///
 /// # Transform
 ///
 /// Triangular function peaked at depth 4:
+///
 /// ```text
 /// peak = 4.0 (optimal I-well depth)
 /// width = 2.0 (controls falloff rate)
@@ -98,16 +102,17 @@ where
 /// ```
 ///
 /// This gives:
-/// - Maximum reward (1.0) at depth 4
-/// - Linear falloff for shallower wells (not ready for tetris)
-/// - Linear falloff for deeper wells (risky, reduced flexibility)
-/// - Zero reward at depth 0 and depth 8+
+///
+/// * Maximum reward (1.0) at depth 4
+/// * Linear falloff for shallower wells (not ready for tetris)
+/// * Linear falloff for deeper wells (risky, reduced flexibility)
+/// * Zero reward at depth 0 and depth 8+
 ///
 /// # Normalization
 ///
-/// - Range: [0.0, 1.0] (transformed range already in bounds)
-/// - Signal: Positive (optimal well depth is better)
-/// - Linear scaling (identity function since transformed is already normalized)
+/// * Range: [0.0, 1.0] (transformed range already in bounds)
+/// * Signal: Positive (optimal well depth is better)
+/// * Linear scaling (identity function since transformed is already normalized)
 ///
 /// # Rationale
 ///

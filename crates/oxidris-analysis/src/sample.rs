@@ -1,35 +1,39 @@
 //! Feature sample extraction from gameplay sessions
 //!
-//! This module provides types for extracting and storing feature values from
-//! board states in gameplay sessions.
+//! This module provides types for extracting and storing feature values from board
+//! states in gameplay sessions.
 //!
 //! # Overview
 //!
-//! Feature sampling is the process of computing feature values from board states
-//! to create datasets for analysis and training. This module provides two sample types:
+//! Feature sampling is the process of computing feature values from board states to
+//! create datasets for analysis and training. This module provides two sample
+//! types:
 //!
-//! - [`RawBoardSample`]: Raw feature values only (for statistics computation)
-//! - [`BoardSample`]: Full feature vectors (raw, transformed, normalized)
+//! * [`RawBoardSample`]: Raw feature values only (for statistics computation)
+//! * [`BoardSample`]: Full feature vectors (raw, transformed, normalized)
 //!
 //! # Sample Types
+//!
+//! A sample can hold raw measurements or evaluated feature values for a board
+//! state.
 //!
 //! ## `RawBoardSample`
 //!
 //! Contains only raw feature values extracted by `BoardFeatureSource`. Used for:
 //!
-//! - Computing statistics before feature construction
-//! - Calculating normalization parameters
-//! - Lightweight data collection
+//! * Computing statistics before feature construction
+//! * Calculating normalization parameters
+//! * Lightweight data collection
 //!
 //! ## `BoardSample`
 //!
 //! Contains complete feature vectors with raw, transformed, and normalized values.
 //! Used for:
 //!
-//! - Distribution analysis at each processing stage
-//! - Training data visualization
-//! - Feature engineering validation
-//! - Outlier detection
+//! * Distribution analysis at each processing stage
+//! * Training data visualization
+//! * Feature engineering validation
+//! * Outlier detection
 //!
 //! # Typical Workflow
 //!
@@ -48,6 +52,9 @@
 //! ```
 //!
 //! # Examples
+//!
+//! Raw samples feed statistical analysis, while evaluated samples support
+//! inspecting the features used by the evaluator.
 //!
 //! ## Extract Raw Samples for Statistics
 //!
@@ -100,8 +107,8 @@ use crate::session::{BoardAndPlacement, SessionData};
 
 /// Raw feature value sample (no normalization)
 ///
-/// Contains only raw feature values extracted from board sources.
-/// Used for computing statistics before normalization.
+/// Contains only raw feature values extracted from board sources. Used for
+/// computing statistics before normalization.
 #[derive(Debug, Clone)]
 pub struct RawBoardSample {
     /// The original board state and placement
@@ -113,8 +120,8 @@ pub struct RawBoardSample {
 impl RawBoardSample {
     /// Create a raw feature sample from board sources
     ///
-    /// Extracts raw values without any transformation or normalization.
-    /// This is used for computing statistics.
+    /// Extracts raw values without any transformation or normalization. This is used
+    /// for computing statistics.
     #[must_use]
     pub fn from_board(sources: &[BoxedBoardFeatureSource], board: &BoardAndPlacement) -> Self {
         let analysis = PlacementAnalysis::from_board(&board.before_placement, board.placement);
@@ -144,17 +151,17 @@ impl RawBoardSample {
 
 /// A board observation with computed feature values
 ///
-/// Represents a single sample in feature space, containing both the original
-/// board state and its computed feature vector. This is an intermediate
-/// analysis data structure and is not serialized.
+/// Represents a single sample in feature space, containing both the original board
+/// state and its computed feature vector. This is an intermediate analysis data
+/// structure and is not serialized.
 ///
 /// # Feature Vector
 ///
 /// Each element in the feature vector contains three values:
 ///
-/// - **Raw**: The direct measurement from the board (e.g., number of holes)
-/// - **Transformed**: The raw value after non-linear transformation
-/// - **Normalized**: The transformed value scaled to [0, 1] range
+/// * **Raw**: The direct measurement from the board (e.g., number of holes)
+/// * **Transformed**: The raw value after non-linear transformation
+/// * **Normalized**: The transformed value scaled to [0, 1] range
 ///
 /// # Examples
 ///
@@ -186,8 +193,8 @@ pub struct BoardSample {
 impl BoardSample {
     /// Create a feature sample from a board
     ///
-    /// Analyzes the board placement and computes feature values
-    /// (raw, transformed, and normalized) to create a sample observation.
+    /// Analyzes the board placement and computes feature values (raw, transformed, and
+    /// normalized) to create a sample observation.
     ///
     /// # Arguments
     ///
@@ -221,8 +228,8 @@ impl BoardSample {
 
     /// Collect feature samples from session data
     ///
-    /// Processes all boards from all sessions to create a sample collection.
-    /// This flattens boards across all sessions into a single vector of samples.
+    /// Processes all boards from all sessions to create a sample collection. This
+    /// flattens boards across all sessions into a single vector of samples.
     ///
     /// # Arguments
     ///

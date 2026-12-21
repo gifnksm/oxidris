@@ -10,7 +10,8 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use crate::PieceKind;
 
-/// Manages piece generation and hold system using the 7-bag randomization algorithm.
+/// Manages piece generation and hold system using the 7-bag randomization
+/// algorithm.
 ///
 /// # 7-Bag System
 ///
@@ -25,9 +26,9 @@ use crate::PieceKind;
 ///
 /// # Hold System
 ///
-/// - Can hold one piece at a time
-/// - First hold stores the current piece and draws from the queue
-/// - Subsequent holds swap the current piece with the held piece
+/// * Can hold one piece at a time
+/// * First hold stores the current piece and draws from the queue
+/// * Subsequent holds swap the current piece with the held piece
 ///
 /// # Example
 ///
@@ -58,13 +59,13 @@ impl Default for PieceBuffer {
 
 /// Seed for deterministic piece generation.
 ///
-/// This is a 128-bit (16-byte) seed used to initialize the random number
-/// generator for piece generation. Using the same seed will produce the same
-/// sequence of pieces, enabling:
+/// This is a 128-bit (16-byte) seed used to initialize the random number generator
+/// for piece generation. Using the same seed will produce the same sequence of
+/// pieces, enabling:
 ///
-/// - Reproducible gameplay for debugging
-/// - Session recording and replay
-/// - Deterministic testing
+/// * Reproducible gameplay for debugging
+/// * Session recording and replay
+/// * Deterministic testing
 ///
 /// # Example
 ///
@@ -114,7 +115,8 @@ impl<'de> Deserialize<'de> for PieceSeed {
     }
 }
 
-/// Allows generating random `PieceSeed` values using the standard random distribution.
+/// Allows generating random `PieceSeed` values using the standard random
+/// distribution.
 ///
 /// This implementation enables idiomatic seed generation with `rng.random()`.
 impl Distribution<PieceSeed> for StandardUniform {
@@ -128,8 +130,8 @@ impl Distribution<PieceSeed> for StandardUniform {
 impl PieceBuffer {
     /// Creates a new piece buffer with a random seed.
     ///
-    /// The bag is immediately filled with the first shuffled set of 7 pieces.
-    /// For deterministic piece generation, use [`Self::with_seed`] instead.
+    /// The bag is immediately filled with the first shuffled set of 7 pieces. For
+    /// deterministic piece generation, use [`Self::with_seed`] instead.
     #[must_use]
     pub fn new() -> Self {
         Self::with_seed(rand::rng().random())
@@ -151,8 +153,8 @@ impl PieceBuffer {
 
     /// Fills the bag with a shuffled set of 7 pieces when needed.
     ///
-    /// Refills when the bag has 7 or fewer pieces remaining. After filling,
-    /// the bag will contain at least 8 elements (ensuring 7 remain after the next pop).
+    /// Refills when the bag has 7 or fewer pieces remaining. After filling, the bag
+    /// will contain at least 8 elements (ensuring 7 remain after the next pop).
     fn fill_bag(&mut self) {
         while self.bag.len() <= PieceKind::LEN {
             let mut new_bag = [
@@ -185,16 +187,16 @@ impl PieceBuffer {
 
     /// Returns an iterator over the upcoming pieces in the queue.
     ///
-    /// Useful for previewing what pieces are coming next. The iterator
-    /// always contains at least 8 elements due to the refill strategy.
+    /// Useful for previewing what pieces are coming next. The iterator always contains
+    /// at least 8 elements due to the refill strategy.
     pub fn next_pieces(&self) -> impl Iterator<Item = PieceKind> + '_ {
         self.bag.iter().copied()
     }
 
     /// Returns what piece would be received if hold is used now.
     ///
-    /// - If a piece is held: returns the held piece
-    /// - If no piece is held: returns the next piece from the queue
+    /// * If a piece is held: returns the held piece
+    /// * If no piece is held: returns the next piece from the queue
     #[must_use]
     pub fn peek_hold_result(&self) -> PieceKind {
         self.held.unwrap_or_else(|| self.bag[0])
@@ -208,8 +210,8 @@ impl PieceBuffer {
     ///
     /// # Returns
     ///
-    /// - If a piece is held: returns the held piece (swap)
-    /// - If no piece is held: returns the next piece from queue
+    /// * If a piece is held: returns the held piece (swap)
+    /// * If no piece is held: returns the next piece from queue
     pub fn hold(&mut self, current: PieceKind) -> PieceKind {
         self.held
             .replace(current)

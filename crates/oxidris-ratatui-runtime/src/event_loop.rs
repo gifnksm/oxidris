@@ -37,8 +37,8 @@ impl RenderMode {
 
 /// Event loop state management.
 ///
-/// Manages tick/render intervals and returns the next event via `next()`.
-/// If an interval is not set, that event type will not be generated.
+/// Manages tick/render intervals and returns the next event via `next()`. If an
+/// interval is not set, that event type will not be generated.
 #[derive(Debug)]
 pub(super) struct EventLoop {
     tick_interval: Option<Duration>,
@@ -84,8 +84,8 @@ impl EventLoop {
 
     /// Returns the next event.
     ///
-    /// Blocks until a tick/render time is reached or a crossterm event occurs.
-    /// If both tick and render are unset, only waits for crossterm events.
+    /// Blocks until a tick/render time is reached or a crossterm event occurs. If both
+    /// tick and render are unset, only waits for crossterm events.
     pub(super) fn next(&mut self) -> io::Result<TuiEvent> {
         loop {
             let now = Instant::now();

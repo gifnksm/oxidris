@@ -28,11 +28,11 @@ pub enum SessionState {
 ///
 /// `GameSession` wraps [`GameField`] to provide a complete gameplay experience:
 ///
-/// - **Automatic gravity**: Pieces drop automatically based on level
-/// - **Statistics tracking**: Lines cleared, score, level progression
-/// - **Hold restrictions**: Hold can only be used once per piece
-/// - **Session state**: Playing, paused, or game over
-/// - **Frame-based timing**: Integrates with game loop at specified FPS
+/// * **Automatic gravity**: Pieces drop automatically based on level
+/// * **Statistics tracking**: Lines cleared, score, level progression
+/// * **Hold restrictions**: Hold can only be used once per piece
+/// * **Session state**: Playing, paused, or game over
+/// * **Frame-based timing**: Integrates with game loop at specified FPS
 ///
 /// This is the high-level API for human gameplay. For AI or low-level manipulation,
 /// use [`GameField`] directly.
@@ -70,10 +70,10 @@ pub struct GameSession {
 ///
 /// Drop speed increases with level:
 ///
-/// - Level 0: 1000ms per drop (slowest)
-/// - Level 1: 900ms per drop
-/// - ...
-/// - Level 9+: 100ms per drop (fastest)
+/// * Level 0: 1000ms per drop (slowest)
+/// * Level 1: 900ms per drop
+/// * ...
+/// * Level 9+: 100ms per drop (fastest)
 #[expect(
     clippy::cast_possible_truncation,
     clippy::cast_precision_loss,
@@ -240,7 +240,8 @@ impl GameSession {
 
     /// Attempts to rotate the falling piece counterclockwise.
     ///
-    /// Uses simplified wall kick system (see [Engine Implementation](../../../docs/architecture/engine/README.md)).
+    /// Uses the simplified wall kicks described in the repository's
+    /// `docs/architecture/engine/README.md`.
     ///
     /// # Errors
     ///
@@ -257,7 +258,8 @@ impl GameSession {
 
     /// Attempts to rotate the falling piece clockwise.
     ///
-    /// Uses simplified wall kick system (see [Engine Implementation](../../../docs/architecture/engine/README.md)).
+    /// Uses the simplified wall kicks described in the repository's
+    /// `docs/architecture/engine/README.md`.
     ///
     /// # Errors
     ///
@@ -278,8 +280,8 @@ impl GameSession {
     ///
     /// # Errors
     ///
-    /// - `HoldError::HoldAlreadyUsed` if hold was already used for this piece
-    /// - `HoldError::PieceCollision` if the swapped-in piece would collide
+    /// * `HoldError::HoldAlreadyUsed` if hold was already used for this piece
+    /// * `HoldError::PieceCollision` if the swapped-in piece would collide
     pub fn try_hold(&mut self) -> Result<(), HoldError> {
         if self.hold_used {
             return Err(HoldError::HoldAlreadyUsed);
@@ -297,7 +299,8 @@ impl GameSession {
         self.complete_piece_drop();
     }
 
-    /// Performs automatic gravity drop, completing placement if piece cannot drop further.
+    /// Performs automatic gravity drop, completing placement if piece cannot drop
+    /// further.
     ///
     /// Called automatically by `increment_frame` when the drop timer expires.
     pub fn auto_drop_and_complete(&mut self) {

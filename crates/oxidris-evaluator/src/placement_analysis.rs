@@ -1,7 +1,8 @@
 //! Analysis of board state after piece placement.
 //!
-//! This module provides [`PlacementAnalysis`], which encapsulates the result of placing
-//! a piece on the board: the cleared lines count and the resulting board state metrics.
+//! This module provides [`PlacementAnalysis`], which encapsulates the result of
+//! placing a piece on the board: the cleared lines count and the resulting board
+//! state metrics.
 //!
 //! # Design
 //!
@@ -10,8 +11,9 @@
 //! 1. **Line clears** - How many lines were cleared by this placement
 //! 2. **Board state** - The resulting board metrics via [`BoardAnalysis`]
 //!
-//! This unified analysis is used by board features to extract both placement-specific
-//! information (lines cleared) and board-state information (holes, height, etc.).
+//! This unified analysis is used by board features to extract both
+//! placement-specific information (lines cleared) and board-state information
+//! (holes, height, etc.).
 //!
 //! # Usage
 //!

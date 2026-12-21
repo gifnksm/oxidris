@@ -1,80 +1,105 @@
 # KM-Based Feature Normalization Design
 
-This document describes the target architecture for KM-based feature normalization applied to survival features.
+This document describes the target architecture for KM-based feature
+normalization applied to survival features.
 
-- **Document type**: Explanation
-- **Purpose**: High-level design concepts for KM-based normalization integration
-- **Audience**: AI assistants, human contributors implementing feature normalization
-- **When to read**: When implementing KM-based features or understanding the normalization architecture
-- **Prerequisites**: [README.md](./README.md) for project overview; [Evaluator Documentation](../../architecture/evaluator/README.md) for trait context
-- **Related documents**: [roadmap.md](./roadmap.md) (implementation status)
+* **Document type**: Explanation
+* **Purpose**: High-level design concepts for KM-based normalization integration
+* **Audience**: AI assistants, human contributors implementing feature
+  normalization
+* **When to read**: When implementing KM-based features or understanding the
+  normalization architecture
+* **Prerequisites**: [README.md](./README.md) for project overview;
+  [Evaluator Documentation](../../architecture/evaluator/README.md) for trait
+  context
+* **Related documents**: [roadmap.md](./roadmap.md) (implementation status)
 
 > [!IMPORTANT]
-> **Status:** Design document - describes target architecture.
-> See [roadmap.md](./roadmap.md) for implementation status.
+> **Status:** Design document - describes target architecture. See
+> [roadmap.md](./roadmap.md) for implementation status.
 >
 > **Recent Changes:**
 >
-> - **2026-01-09:** Phase 4 implementation complete. Four baseline models
->   (aggro-km, defensive-km, aggro-raw, defensive-raw) have been generated for validation.
->   Phase 5 validation is ready to start. See [roadmap.md](./roadmap.md) for details.
-> - **2026-01-06:** The evaluator system migrated from static feature constants
->   to dynamic runtime construction via `FeatureBuilder`. This design reflects that architecture.
+> * **2026-01-09:** Phase 4 implementation complete. Four baseline models
+>   (aggro-km, defensive-km, aggro-raw, defensive-raw) have been generated for
+>   validation. Phase 5 validation is ready to start. See
+>   [roadmap.md](./roadmap.md) for details.
+> * **2026-01-06:** The evaluator system migrated from static feature constants
+>   to dynamic runtime construction via `FeatureBuilder`. This design reflects
+>   that architecture.
 
 ## Overview
 
-This document describes the target design for KM-based feature normalization applied to **survival features** (holes, height). The design integrates KM-based transforms into the `BoardFeature` trait architecture, enabling non-linear, survival-time-based transformations while maintaining compatibility with existing analysis tools.
+This document describes the target design for KM-based feature normalization
+applied to **survival features** (holes, height). The design integrates KM-based
+transforms into the `BoardFeature` trait architecture, enabling non-linear,
+survival-time-based transformations while maintaining compatibility with
+existing analysis tools.
 
-**Scope**: This design focuses on survival features only. Structure features and score optimization are out of scope for this project.
+**Scope**: This design focuses on survival features only. Structure features and
+score optimization are out of scope for this project.
 
 ## Background
 
-Traditional normalization approaches (min-max, z-score) fail to account for **right-censoring** in board survival data:
+Traditional normalization approaches (min-max, z-score) fail to account for
+**right-censoring** in board survival data:
 
-- Games that survive longer than `MAX_TURNS` are censored (we don't know their true survival time)
-- Censoring predominantly affects "good" board states (long survival)
-- Naive statistics (mean, percentiles) are biased when censoring is ignored
+* Games that survive longer than `MAX_TURNS` are censored (we don't know their
+  true survival time)
+* Censoring predominantly affects "good" board states (long survival)
+* Naive statistics (mean, percentiles) are biased when censoring is ignored
 
-**Solution:** Use Kaplan-Meier survival analysis to estimate survival curves, then integrate KM-based transforms into the `BoardFeature` trait architecture.
+**Solution:** Use Kaplan-Meier survival analysis to estimate survival curves,
+then integrate KM-based transforms into the `BoardFeature` trait architecture.
 
 ## Design Goals
 
-1. **Non-linear transformation**: Capture true relationship between survival feature values and survival time
+1. **Non-linear transformation**: Capture true relationship between survival
+   feature values and survival time
 2. **Trait integration**: Work within existing `BoardFeature` trait architecture
-3. **Tool compatibility**: Maintain compatibility with `analyze-board-features` and other tools
-4. **Interpretability**: Intermediate values (KM medians) have clear meaning as survival time
+3. **Tool compatibility**: Maintain compatibility with `analyze-board-features`
+   and other tools
+4. **Interpretability**: Intermediate values (KM medians) have clear meaning as
+   survival time
 5. **Data-driven**: Transformations learned from actual gameplay data
 
 ## Normalization Method: P05-P95 Robust KM
 
-The implemented method is **P05-P95 robust normalization** with **2-stage transform and normalize**:
+The implemented method is **P05-P95 robust normalization** with
+**2-stage transform and normalize**:
 
 ### Algorithm
 
 1. **Calculate KM median** for each unique feature value
 2. **Find P05 and P95 feature values** based on board count distribution
-3. **Generate transform mapping**: raw value → KM median (survival time in turns)
+3. **Generate transform mapping**: raw value → KM median (survival time in
+   turns)
 4. **Store normalization range**:
-   - `km_max = KM median of P05 feature value` (good state)
-   - `km_min = KM median of P95 feature value` (bad state)
+   * `km_max = KM median of P05 feature value` (good state)
+   * `km_min = KM median of P95 feature value` (bad state)
 
 ### Two-Stage Evaluation via BoardFeature Trait
 
-The `BoardFeature` trait provides instance methods for `transform()` and `normalize()`:
+The `BoardFeature` trait provides instance methods for `transform()` and
+`normalize()`:
 
 **Stage 1: Transform** (raw value → KM median)
 
-- Look up raw value in mapping table to get KM median survival time
-- Apply clipping for out-of-range values (see `TableTransform<S>` design below)
+* Look up raw value in mapping table to get KM median survival time
+* Apply clipping for out-of-range values (see `TableTransform<S>` design below)
 
 **Stage 2: Normalize** (KM median → 0-1)
 
-- Linear scaling using P05/P95 KM medians as bounds
-- Same normalization logic as `RawTransform<S>`, but applied to KM median values
+* Linear scaling using P05/P95 KM medians as bounds
+* Same normalization logic as `RawTransform<S>`, but applied to KM median values
 
-This two-stage approach is implemented in the `TableTransform<S>` type (see Integration section below).
+This two-stage approach is implemented in the `TableTransform<S>` type (see
+Integration section below).
 
 ### Why This Method?
+
+A survival-based scale lets the evaluator compare how changes in distinct
+features relate to game length.
 
 #### ✅ Proportional to Survival Time
 
@@ -103,11 +128,13 @@ They're simply clamped to 0.0.
 
 #### ✅ Frequency-Aware
 
-P05/P95 are calculated based on board count, so common feature values determine the scale, not rare outliers.
+P05/P95 are calculated based on board count, so common feature values determine
+the scale, not rare outliers.
 
 #### ✅ Comparable Across Features
 
-All features are normalized to 0-1 range, but the `km_range` statistic allows comparing their actual impact:
+All features are normalized to 0-1 range, but the `km_range` statistic allows
+comparing their actual impact:
 
 ```text
 num_holes:     km_range = 315.7 turns
@@ -157,28 +184,33 @@ Step 4: At evaluation time (2-stage)
 
 This design applies to features that **directly affect game termination**:
 
-- `num_holes` - holes prevent piece placement, causing game over
-- `sum_of_hole_depth` - deeper holes are harder to clear
-- `max_height` - height determines remaining vertical space
-- `center_column_max_height` - center height affects placement options
-- `total_height` - overall board pressure
+* `num_holes` - holes prevent piece placement, causing game over
+* `sum_of_hole_depth` - deeper holes are harder to clear
+* `max_height` - height determines remaining vertical space
+* `center_column_max_height` - center height affects placement options
+* `total_height` - overall board pressure
 
 **Why these features?**
 
-- Direct, clear impact on survival time
-- Strong expected correlation with survival (|r| > 0.5)
-- Non-linear relationship suitable for KM-based normalization
+* Direct, clear impact on survival time
+* Strong expected correlation with survival (|r| > 0.5)
+* Non-linear relationship suitable for KM-based normalization
 
 **Out of Scope:**
 
-- **Structure features** (bumpiness, transitions, well depth): Indirect impact through placement flexibility. May require different normalization approach.
-- **Score features** (line clears, tetris setup): Different optimization objective. Requires separate strategy.
+* **Structure features** (bumpiness, transitions, well depth): Indirect impact
+  through placement flexibility. May require different normalization approach.
+* **Score features** (line clears, tetris setup): Different optimization
+  objective. Requires separate strategy.
 
 ## Usage
 
+Normalization parameters can be generated with Make or directly from a saved
+board dataset.
+
 ### Generate Normalization Parameters
 
-```bash
+```console
 # Generate KM normalization parameters
 make generate-normalization
 
@@ -221,27 +253,36 @@ cargo run --release -- analyze-censoring data/boards.json \
 
 ### Field Descriptions
 
+The parameter file stores information about the source dataset and the lookup
+data for each feature.
+
 #### Top Level
 
-- **`max_turns`**: The MAX_TURNS value used during data generation. Used for validation.
-- **`normalization_method`**: Always `"robust_km"` for this implementation.
-- **`features`**: Map of feature_id → normalization data.
+* **`max_turns`**: The MAX_TURNS value used during data generation. Used for
+  validation.
+* **`normalization_method`**: Always `"robust_km"` for this implementation.
+* **`features`**: Map of feature_id → normalization data.
 
 #### Per-Feature
 
-- **`transform_mapping`**: Transform lookup: feature_value → KM_median (survival time in turns).
-- **`normalization`**: Normalization range for stage 2.
-  - `km_min`: Minimum KM median (P95's value, worst case)
-  - `km_max`: Maximum KM median (P05's value, best case)
-- **`stats`**: Metadata about the normalization.
+* **`transform_mapping`**: Transform lookup: feature_value → KM_median (survival
+  time in turns).
+* **`normalization`**: Normalization range for stage 2.
+  * `km_min`: Minimum KM median (P95's value, worst case)
+  * `km_max`: Maximum KM median (P05's value, best case)
+* **`stats`**: Metadata about the normalization.
 
 #### Stats Object
 
-- **`p05_feature_value`**: Feature value at 5th percentile (by board count). Represents "good" states.
-- **`p95_feature_value`**: Feature value at 95th percentile (by board count). Represents "bad" states.
-- **`p05_km_median`**: KM median survival time for P05 value. Used as `km_max` in normalization.
-- **`p95_km_median`**: KM median survival time for P95 value. Used as `km_min` in normalization.
-- **`total_unique_values`**: Number of unique feature values in the dataset.
+* **`p05_feature_value`**: Feature value at 5th percentile (by board count).
+  Represents "good" states.
+* **`p95_feature_value`**: Feature value at 95th percentile (by board count).
+  Represents "bad" states.
+* **`p05_km_median`**: KM median survival time for P05 value. Used as `km_max`
+  in normalization.
+* **`p95_km_median`**: KM median survival time for P95 value. Used as `km_min`
+  in normalization.
+* **`total_unique_values`**: Number of unique feature values in the dataset.
 
 ### Computing KM Range
 
@@ -255,17 +296,20 @@ This is useful for initializing feature weights to equalize their impact.
 
 ## Integration with BoardFeature Trait
 
+The KM transform uses the same feature interface as the existing raw transform.
+
 ### `TableTransform<S>` Type Design
 
 KM normalization is implemented as a separate type from `RawTransform<S>`:
 
 **Type Name:** `TableTransform<S>`
 
-- Represents table-based transformation (lookup table)
-- Generic over feature source `S: BoardFeatureSource`
-- Parallel to `RawTransform<S>` but with different transform logic
+* Represents table-based transformation (lookup table)
+* Generic over feature source `S: BoardFeatureSource`
+* Parallel to `RawTransform<S>` but with different transform logic
 
-**Key Concept:** Instead of `transform(raw) = raw as f32`, use a lookup table: `transform(raw) = table[raw - feature_min_value]`
+**Key Concept:** Instead of `transform(raw) = raw as f32`, use a lookup table:
+`transform(raw) = table[raw - feature_min_value]`
 
 **Data Structure:**
 
@@ -278,24 +322,27 @@ pub struct TableTransform<S> {
 }
 
 pub struct TableTransformParam {
-    feature_min_value: u32,  // P05 feature value (table start index)
-    normalize_min: f32,      // worst case survival time
-    normalize_max: f32,      // best case survival time
-    table: Vec<f32>,         // transformed values for [P05, P95] range
+    feature_min_value: u32, // P05 feature value (table start index)
+    normalize_min: f32,     // worst case survival time
+    normalize_max: f32,     // best case survival time
+    table: Vec<f32>,        // transformed values for [P05, P95] range
 }
 ```
 
 **Transform Logic with Clamping:**
 
-The table covers the P05-P95 range of feature values. For raw values outside this range:
+The table covers the P05-P95 range of feature values. For raw values outside
+this range:
 
-- `raw < feature_min_value` → clamp to `feature_min_value`, use `table[0]`
-- `raw > feature_max_value` → clamp to `feature_max_value`, use `table[table.len() - 1]`
-- Within range → use `table[raw - feature_min_value]`
+* `raw < feature_min_value` → clamp to `feature_min_value`, use `table[0]`
+* `raw > feature_max_value` → clamp to `feature_max_value`, use
+  `table[table.len() - 1]`
+* Within range → use `table[raw - feature_min_value]`
 
 where `feature_max_value = feature_min_value + table.len() - 1`
 
-This clamping ensures graceful handling of extreme values not seen during training.
+This clamping ensures graceful handling of extreme values not seen during
+training.
 
 **Example:**
 
@@ -333,13 +380,16 @@ KM-based features follow the same construction pattern as current features:
        .build_all_features()
    ```
 
-The `FeatureBuilder` would construct features with KM mapping data, similar to how it currently constructs features with percentile-based normalization parameters.
+The `FeatureBuilder` would construct features with KM mapping data, similar to
+how it currently constructs features with percentile-based normalization
+parameters.
 
 ### FeatureProcessing Integration
 
 > [!NOTE]
-> **Implementation Status:** The `TableTransform` variant described below is part of Phase 4 and not yet implemented.
-> Current implementation (as of 2026-01-06) only includes the `RawTransform` variant.
+> **Implementation Status:** The `TableTransform` variant described below is
+> part of Phase 4 and not yet implemented. Current implementation (as of
+> 2026-01-06) only includes the `RawTransform` variant.
 
 Add a new variant to the `FeatureProcessing` enum:
 
@@ -361,7 +411,8 @@ pub enum FeatureProcessing {
 }
 ```
 
-This allows model serialization to preserve the feature type and reconstruction at runtime.
+This allows model serialization to preserve the feature type and reconstruction
+at runtime.
 
 ### Feature Naming Convention
 
@@ -369,66 +420,74 @@ To support coexistence of linear and mapped features:
 
 **Linear Features (existing):**
 
-- `num_holes_raw_penalty`
-- `max_height_raw_penalty`
-- `max_height_raw_risk`
+* `num_holes_raw_penalty`
+* `max_height_raw_penalty`
+* `max_height_raw_risk`
 
 **Mapped Features (new - KM-based):**
 
-- `num_holes_table_km`
-- `max_height_table_km`
-- `sum_of_hole_depth_table_km`
+* `num_holes_table_km`
+* `max_height_table_km`
+* `sum_of_hole_depth_table_km`
 
 **Naming Rationale:**
 
-- **`raw`** - Reflects that `RawTransform<S>` applies minimal transformation (`raw as f32`) before normalization
-  - Renamed from `linear` to emphasize the raw measurement aspect
-  - `linear` was ambiguous (linear transform? linear normalization? both?)
-  - `raw` clearly indicates "minimally processed raw value"
-
-- **`table`** - Indicates that `TableTransform<S>` uses a lookup table for transformation
-  - Reflects the implementation detail (`Vec<f32>` table covering P05-P95 range)
-  - More descriptive than `mapped` (which could mean many things)
-  - Distinguishes from other potential mapping approaches
-
-- **`km`** - Specifies the transformation method (Kaplan-Meier survival analysis)
-  - Renamed from `km_penalty` to `table_km` for consistency with transform type
-  - Makes the data source explicit (KM-based normalization parameters)
-  - Distinguishes from potential future transformations (e.g., `table_cox` for Cox regression)
-
-- **`penalty` vs `risk`** - Semantic distinction in normalization range
-  - `penalty` uses P05-P95 (continuous feedback across full range)
-  - `risk` uses P75-P95 (thresholded, only penalizes dangerous states)
-  - These suffixes remain only for `raw` features; KM features eliminate the need for duplicates
+* **`raw`** - Reflects that `RawTransform<S>` applies minimal transformation
+  (`raw as f32`) before normalization
+  * Renamed from `linear` to emphasize the raw measurement aspect
+  * `linear` was ambiguous (linear transform? linear normalization? both?)
+  * `raw` clearly indicates "minimally processed raw value"
+* **`table`** - Indicates that `TableTransform<S>` uses a lookup table for
+  transformation
+  * Reflects the implementation detail (`Vec<f32>` table covering P05-P95 range)
+  * More descriptive than `mapped` (which could mean many things)
+  * Distinguishes from other potential mapping approaches
+* **`km`** - Specifies the transformation method (Kaplan-Meier survival
+  analysis)
+  * Renamed from `km_penalty` to `table_km` for consistency with transform type
+  * Makes the data source explicit (KM-based normalization parameters)
+  * Distinguishes from potential future transformations (e.g., `table_cox` for
+    Cox regression)
+* **`penalty` vs `risk`** - Semantic distinction in normalization range
+  * `penalty` uses P05-P95 (continuous feedback across full range)
+  * `risk` uses P75-P95 (thresholded, only penalizes dangerous states)
+  * These suffixes remain only for `raw` features; KM features eliminate the
+    need for duplicates
 
 **Benefits:**
 
-- Clear distinction between transformation types
-- Both feature sets can coexist in codebase
-- AI models specify which set to use via model name (e.g., `aggro_linear` vs `aggro_km`)
-- `analyze-board-features` can display both for comparison
+* Clear distinction between transformation types
+* Both feature sets can coexist in codebase
+* AI models specify which set to use via model name (e.g., `aggro_linear` vs
+  `aggro_km`)
+* `analyze-board-features` can display both for comparison
 
 **Feature Set Selection:**
 
-- Training: Uses `FeatureSet::Raw` → constructs only raw features
-- Analysis: Uses `FeatureSet::All` → constructs both raw and table features
-- Feature set determined by `FeatureSet` enum, not model name
+* Training: Uses `FeatureSet::Raw` → constructs only raw features
+* Analysis: Uses `FeatureSet::All` → constructs both raw and table features
+* Feature set determined by `FeatureSet` enum, not model name
 
 ### Compatibility
 
 Because KM normalization integrates into the existing `BoardFeature` trait:
 
-- **`analyze-board-features`** - works without modification (visualizes KM-normalized features)
-- **Training tools** - use the same `FeatureBuilder` pattern
-- **Model serialization** - features identified by ID, mapping data stored separately
+* **`analyze-board-features`** - works without modification (visualizes
+  KM-normalized features)
+* **Training tools** - use the same `FeatureBuilder` pattern
+* **Model serialization** - features identified by ID, mapping data stored
+  separately
 
 The two-stage design maintains the same trait interface:
 
-- `extract_raw()` - unchanged (extracts raw measurement)
-- `transform()` - KM lookup instead of linear cast
-- `normalize()` - unchanged (linear 0-1 scaling)
+* `extract_raw()` - unchanged (extracts raw measurement)
+* `transform()` - KM lookup instead of linear cast
+* `normalize()` - unchanged (linear 0-1 scaling)
 
 ## Design Rationale
+
+Survival time provides a common unit for comparing the effects of different
+features.
 
 ### Why Not Each Feature Independently (0-1)?
 
@@ -441,7 +500,8 @@ bumpiness: range = 51 turns  → 0.1 norm change = 5.1 turns
 With equal weights (w=1.0), holes has 6x more impact!
 ```
 
-**Solution:** The transform_mapping preserves KM median values (in turns), allowing proper weight initialization based on `km_range`.
+**Solution:** The transform_mapping preserves KM median values (in turns),
+allowing proper weight initialization based on `km_range`.
 
 ### Why Not Global Normalization (All Features Same Scale)?
 
@@ -471,72 +531,80 @@ Min-Max:
 
 ### Why Store MAX_TURNS?
 
-Normalization parameters are only valid for data generated with the same MAX_TURNS:
+Normalization parameters are only valid for data generated with the same
+MAX_TURNS:
 
-- Survival times depend on the censoring point
-- Different MAX_TURNS → different KM estimates
-- Storing MAX_TURNS enables validation at load time
+* Survival times depend on the censoring point
+* Different MAX_TURNS → different KM estimates
+* Storing MAX_TURNS enables validation at load time
 
 ## Key Design Decisions
+
+The implementation keeps normalization inside the feature pipeline and supports
+both raw and KM transforms.
 
 ### Why Integrate with BoardFeature Trait?
 
 **Maintains existing architecture:**
 
-- No separate normalization system to maintain
-- All tools work automatically with KM-normalized features
-- Single source of truth for feature definitions
+* No separate normalization system to maintain
+* All tools work automatically with KM-normalized features
+* Single source of truth for feature definitions
 
 **Leverages existing two-stage design:**
 
-- `transform()` - was linear cast, now KM lookup
-- `normalize()` - was P05-P95 linear, still P05-P95 linear (but of KM medians)
+* `transform()` - was linear cast, now KM lookup
+* `normalize()` - was P05-P95 linear, still P05-P95 linear (but of KM medians)
 
 **Benefits:**
 
-- ✅ No changes to evaluator code (still uses `BoardFeature` trait)
-- ✅ No changes to analysis tools (`analyze-board-features`, etc.)
-- ✅ Easy to compare linear vs. KM normalization (just swap feature impl)
-- ✅ Intermediate values (KM medians) remain interpretable
+* ✅ No changes to evaluator code (still uses `BoardFeature` trait)
+* ✅ No changes to analysis tools (`analyze-board-features`, etc.)
+* ✅ Easy to compare linear vs. KM normalization (just swap feature impl)
+* ✅ Intermediate values (KM medians) remain interpretable
 
 ### Why Two Stages (Transform + Normalize)?
 
 **Separation of concerns:**
 
-- **Transform**: Converts raw values to meaningful units (survival time in turns)
-  - Makes the intermediate value interpretable
-  - KM median = "expected remaining survival time"
-- **Normalize**: Scales to 0-1 for evaluation function
-  - Simple linear scaling
-  - Easy to understand and debug
+* **Transform**: Converts raw values to meaningful units (survival time in
+  turns)
+  * Makes the intermediate value interpretable
+  * KM median = "expected remaining survival time"
+* **Normalize**: Scales to 0-1 for evaluation function
+  * Simple linear scaling
+  * Easy to understand and debug
 
-**Alignment with BoardFeature Trait:**
-The trait architecture already has this separation:
+**Alignment with BoardFeature Trait:** The trait architecture already has this
+separation:
 
 ```rust
-fn transform(raw: u32) -> f32;           // Was: linear cast
-fn normalize(transformed: f32) -> f32;   // Was: P05-P95 linear scaling
+fn transform(raw: u32) -> f32; // Was: linear cast
+fn normalize(transformed: f32) -> f32; // Was: P05-P95 linear scaling
 ```
 
 KM-based approach keeps the same interface:
 
 ```rust
-fn transform(raw: u32) -> f32;           // Now: KM lookup
-fn normalize(transformed: f32) -> f32;   // Still: P05-P95 linear scaling (of KM medians)
+fn transform(raw: u32) -> f32; // Now: KM lookup
+fn normalize(transformed: f32) -> f32; // Still: P05-P95 linear scaling (of KM medians)
 ```
 
 ### Why This Eliminates Duplicate Features
 
-Current implementation has duplicate features with different normalization ranges:
+Current implementation has duplicate features with different normalization
+ranges:
 
-- `linear_max_height_penalty` (P05-P95 linear) vs `linear_top_out_risk` (P75-P95 threshold)
-- `linear_center_columns_penalty` (P05-P95) vs `linear_center_top_out_risk` (P75-P95)
-- `linear_well_depth_penalty` (P05-P95) vs `linear_deep_well_risk` (P75-P95)
+* `linear_max_height_penalty` (P05-P95 linear) vs `linear_top_out_risk` (P75-P95
+  threshold)
+* `linear_center_columns_penalty` (P05-P95) vs `linear_center_top_out_risk`
+  (P75-P95)
+* `linear_well_depth_penalty` (P05-P95) vs `linear_deep_well_risk` (P75-P95)
 
 With KM normalization, the transform captures non-linearity:
 
-- `holes=0→1`: large KM drop (322.8→276.1, -14%)
-- `holes=10→11`: small KM drop (already near game over)
+* `holes=0→1`: large KM drop (322.8→276.1, -14%)
+* `holes=10→11`: small KM drop (already near game over)
 
 Different normalization ranges are no longer needed—KM transform handles it.
 
@@ -544,52 +612,59 @@ Different normalization ranges are no longer needed—KM transform handles it.
 
 See [roadmap.md](./roadmap.md) for detailed implementation plan:
 
-- **Phase 1-2**: Data generation and KM survival analysis (✅ completed)
-- **Phase 3**: Infrastructure (KM estimator, data structures, trait design) (✅ completed 2026-01-06)
-- **Phase 4**: Survival features with KM normalization (✅ completed 2026-01-08)
-- **Phase 5**: Validation and training (📋 project goal)
+* **Phase 1-2**: Data generation and KM survival analysis (✅ completed)
+* **Phase 3**: Infrastructure (KM estimator, data structures, trait design) (✅
+  completed 2026-01-06)
+* **Phase 4**: Survival features with KM normalization (✅ completed 2026-01-08)
+* **Phase 5**: Validation and training (📋 project goal)
 
 ## Implementation Notes
+
+The feature builder uses per-feature statistics to construct transforms at
+runtime.
 
 ### Feature Construction Pattern
 
 Implemented following the `FeatureBuilder` pattern (established 2026-01-06):
 
-- **Data-driven**: Normalization parameters computed from session data at runtime
-- **No static constants**: Features constructed dynamically via `FeatureBuilder`
-- **Table storage**: Lookup table stored as instance field (`Vec<f32>` covering P05-P95)
-- **Clamping behavior**: Out-of-range values clamped to table boundaries
+* **Data-driven**: Normalization parameters computed from session data at
+  runtime
+* **No static constants**: Features constructed dynamically via `FeatureBuilder`
+* **Table storage**: Lookup table stored as instance field (`Vec<f32>` covering
+  P05-P95)
+* **Clamping behavior**: Out-of-range values clamped to table boundaries
 
 ### Design Decisions Summary
 
 1. **Type Structure:** ✅ Implemented
-   - New type: `TableTransform<S>` (separate from `RawTransform<S>`)
-   - Rationale: Different transform logic, clearer separation of concerns
+   * New type: `TableTransform<S>` (separate from `RawTransform<S>`)
+   * Rationale: Different transform logic, clearer separation of concerns
 
 2. **Lookup Table:** ✅ Implemented
-   - Use `Vec<f32>` for efficient indexing (P05-P95 range)
-   - Index calculation: `raw - feature_min_value`
-   - Linear interpolation fills missing KM median values
+   * Use `Vec<f32>` for efficient indexing (P05-P95 range)
+   * Index calculation: `raw - feature_min_value`
+   * Linear interpolation fills missing KM median values
 
 3. **Clamping Behavior:** ✅ Implemented
-   - `raw < feature_min_value` → clamped to `feature_min_value`, use `table[0]`
-   - `raw > feature_max_value` → clamped to `feature_max_value`, use `table[len-1]`
-   - Gracefully handles extreme values not seen in training data
+   * `raw < feature_min_value` → clamped to `feature_min_value`, use `table[0]`
+   * `raw > feature_max_value` → clamped to `feature_max_value`, use
+     `table[len-1]`
+   * Gracefully handles extreme values not seen in training data
 
 4. **FeatureProcessing Integration:** ✅ Implemented
-   - Added `TableTransform` variant with `TableTransformParam`
-   - Enables model serialization and feature reconstruction
+   * Added `TableTransform` variant with `TableTransformParam`
+   * Enables model serialization and feature reconstruction
 
 5. **Feature Naming:** ✅ Implemented
-   - Raw: `*_raw_penalty`, `*_raw_risk`
-   - Table (KM): `*_table_km`
-   - Both coexist; selection via `FeatureSet` enum
+   * Raw: `*_raw_penalty`, `*_raw_risk`
+   * Table (KM): `*_table_km`
+   * Both coexist; selection via `FeatureSet` enum
 
 6. **Feature Set Strategy:** ✅ Implemented
-   - Raw features used for training (`FeatureSet::Raw`)
-   - Both raw and table features for analysis (`FeatureSet::All`)
-   - `FeatureBuilder` supports both feature sets
-   - Both visible in analysis tools for comparison
+   * Raw features used for training (`FeatureSet::Raw`)
+   * Both raw and table features for analysis (`FeatureSet::All`)
+   * `FeatureBuilder` supports both feature sets
+   * Both visible in analysis tools for comparison
 
 ### Implementation Complete (Phase 4 - 2026-01-08)
 
@@ -604,20 +679,23 @@ Phase 4 implementation is complete. All tasks finished:
 
 ## See Also
 
-- [Roadmap](./roadmap.md) - Implementation status and phases
-- [README](./README.md) - Overview and current status
-- [Evaluator System](../../architecture/evaluator/README.md) - Overall evaluator system documentation
-- [Kaplan-Meier Survival Analysis](https://en.wikipedia.org/wiki/Kaplan%E2%80%93Meier_estimator)
+* [Roadmap](./roadmap.md) - Implementation status and phases
+* [README](./README.md) - Overview and current status
+* [Evaluator System](../../architecture/evaluator/README.md) - Overall evaluator
+  system documentation
+* [Kaplan-Meier Survival Analysis](https://en.wikipedia.org/wiki/Kaplan%E2%80%93Meier_estimator)
 
 ### Code References
 
-- **Feature trait architecture**: `crates/oxidris-evaluator/src/board_feature/mod.rs`
-- **Feature sources**: `crates/oxidris-evaluator/src/board_feature/source.rs`
-- **Feature builder**: `crates/oxidris-analysis/src/feature_builder.rs`
-- **Session data**: `crates/oxidris-analysis/src/session.rs`
-- **Statistics**: `crates/oxidris-analysis/src/statistics.rs`
-- **Normalization**: `crates/oxidris-analysis/src/normalization.rs`
-- **Normalization params**: `crates/oxidris-analysis/src/normalization.rs`
-- **KM estimator**: `crates/oxidris-stats/src/survival.rs`
-- **KM normalization generation**: `crates/oxidris-cli/src/command/analyze_censoring/mod.rs`
-- **Data structures**: `crates/oxidris-cli/src/data.rs`
+* **Feature trait architecture**:
+  `crates/oxidris-evaluator/src/board_feature/mod.rs`
+* **Feature sources**: `crates/oxidris-evaluator/src/board_feature/source.rs`
+* **Feature builder**: `crates/oxidris-analysis/src/feature_builder.rs`
+* **Session data**: `crates/oxidris-analysis/src/session.rs`
+* **Statistics**: `crates/oxidris-analysis/src/statistics.rs`
+* **Normalization**: `crates/oxidris-analysis/src/normalization.rs`
+* **Normalization params**: `crates/oxidris-analysis/src/normalization.rs`
+* **KM estimator**: `crates/oxidris-stats/src/survival.rs`
+* **KM normalization generation**:
+  `crates/oxidris-cli/src/command/analyze_censoring/mod.rs`
+* **Data structures**: `crates/oxidris-cli/src/data.rs`

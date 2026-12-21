@@ -82,7 +82,8 @@ impl FeatureListScreen {
         self.should_exit
     }
 
-    /// Extract raw feature values and pair them with a target value (transformed or normalized).
+    /// Extract raw feature values and pair them with a target value (transformed or
+    /// normalized).
     #[expect(clippy::cast_precision_loss)]
     fn build_scatter_data<F>(&self, extract_y: F) -> Vec<(f64, f64)>
     where

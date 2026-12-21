@@ -1,7 +1,7 @@
 //! Runtime feature construction from normalization parameters
 //!
-//! This module provides [`FeatureBuilder`] for constructing board features
-//! with normalization parameters computed from actual gameplay data.
+//! This module provides [`FeatureBuilder`] for constructing board features with
+//! normalization parameters computed from actual gameplay data.
 //!
 //! # Overview
 //!
@@ -12,43 +12,50 @@
 //!
 //! Features follow a naming convention based on their behavior:
 //!
-//! - **Penalty**: Smooth negative signals across the full range (e.g., `num_holes_raw_penalty`)
-//!   - Uses P05-P95 normalization for continuous feedback throughout the game
-//!   - Applied to general board quality metrics without critical thresholds
-//!
-//! - **Risk**: Thresholded negative signals for dangerous states (e.g., `max_height_raw_risk`)
-//!   - Uses P75-P95 normalization to focus on high-risk scenarios
-//!   - Ignores safe values (below P75), only penalizes approaching danger zones
-//!   - Reflects situations where the metric is only concerning at extreme values
-//!
-//! - **Reward**: Smooth positive signals (e.g., `i_well_reward`)
-//!   - Encourages beneficial board configurations
-//!   - Uses custom transformation (e.g., triangular peak for optimal I-well depth)
-//!
-//! - **Bonus**: Discrete strong rewards (e.g., `line_clear_bonus`)
-//!   - Applied to per-placement actions (not cumulative board state)
-//!   - Uses discrete mapping with emphasis on high-value actions (4-line tetrises)
+//! * **Penalty**: Smooth negative signals across the full range (e.g.,
+//!   `num_holes_raw_penalty`)
+//!   * Uses P05-P95 normalization for continuous feedback throughout the game
+//!   * Applied to general board quality metrics without critical thresholds
+//! * **Risk**: Thresholded negative signals for dangerous states (e.g.,
+//!   `max_height_raw_risk`)
+//!   * Uses P75-P95 normalization to focus on high-risk scenarios
+//!   * Ignores safe values (below P75), only penalizes approaching danger zones
+//!   * Reflects situations where the metric is only concerning at extreme values
+//! * **Reward**: Smooth positive signals (e.g., `i_well_reward`)
+//!   * Encourages beneficial board configurations
+//!   * Uses custom transformation (e.g., triangular peak for optimal I-well depth)
+//! * **Bonus**: Discrete strong rewards (e.g., `line_clear_bonus`)
+//!   * Applied to per-placement actions (not cumulative board state)
+//!   * Uses discrete mapping with emphasis on high-value actions (4-line tetrises)
 //!
 //! # Design Decisions
+//!
+//! The builder uses statistics computed from gameplay data to configure its
+//! features at runtime.
 //!
 //! ## Percentile-Based Normalization
 //!
 //! Features use percentile-based normalization for several reasons:
 //!
-//! - **Data-driven**: Grounded in actual gameplay behavior rather than arbitrary constants
-//! - **Robust to outliers**: P05-P95 range clips extremes while preserving typical range
-//! - **Simple and fast**: Linear scaling requires no complex computation at runtime
+//! * **Data-driven**: Grounded in actual gameplay behavior rather than arbitrary
+//!   constants
+//! * **Robust to outliers**: P05-P95 range clips extremes while preserving typical
+//!   range
+//! * **Simple and fast**: Linear scaling requires no complex computation at runtime
 //!
 //! ## Current Limitations
 //!
+//! Normalization can put feature values on a comparable scale even when the
+//! underlying transformation only approximates their effect on gameplay.
+//!
 //! ### Linear Transformation
 //!
-//! Most features use linear transformation (`raw as f32`), which doesn't capture non-linear
-//! relationships between feature values and game outcomes. For example:
+//! Most features use linear transformation (`raw as f32`), which doesn't capture
+//! non-linear relationships between feature values and game outcomes. For example:
 //!
-//! - The first hole has much greater impact on survival than the 11th hole
-//! - Linear transformation treats `holes: 0→1` the same as `holes: 10→11`
-//! - This limitation affects all survival features (holes, height, etc.)
+//! * The first hole has much greater impact on survival than the 11th hole
+//! * Linear transformation treats `holes: 0→1` the same as `holes: 10→11`
+//! * This limitation affects all survival features (holes, height, etc.)
 //!
 //! ### Feature Redundancy
 //!
@@ -56,23 +63,27 @@
 //!
 //! **1. Duplicate features with different normalization ranges:**
 //!
-//! - `max_height_raw_penalty` (P05-P95) vs `max_height_raw_risk` (P75-P95)
-//! - `center_column_max_height_raw_penalty` vs `center_column_max_height_raw_risk`
-//! - `sum_of_well_depth_raw_penalty` vs `sum_of_well_depth_raw_risk`
+//! * `max_height_raw_penalty` (P05-P95) vs `max_height_raw_risk` (P75-P95)
+//! * `center_column_max_height_raw_penalty` vs `center_column_max_height_raw_risk`
+//! * `sum_of_well_depth_raw_penalty` vs `sum_of_well_depth_raw_risk`
 //!
-//! These exist as an ad-hoc workaround to approximate non-linearity through different
-//! scaling ranges. A systematic approach using non-linear transformations would be better.
+//! These exist as an ad-hoc workaround to approximate non-linearity through
+//! different scaling ranges. A systematic approach using non-linear transformations
+//! would be better.
 //!
 //! **2. Similar features measuring overlapping properties:**
 //!
-//! - Holes: count (`num_holes`) vs depth-weighted (`sum_of_hole_depth`)
-//! - Surface: first-order (`surface_bumpiness`) vs second-order (`surface_roughness`)
-//! - Transitions: horizontal (`row_transitions`) vs vertical (`column_transitions`)
+//! * Holes: count (`num_holes`) vs depth-weighted (`sum_of_hole_depth`)
+//! * Surface: first-order (`surface_bumpiness`) vs second-order
+//!   (`surface_roughness`)
+//! * Transitions: horizontal (`row_transitions`) vs vertical (`column_transitions`)
 //!
 //! This creates issues:
-//! - **Training difficulty**: Genetic algorithm must learn weights for correlated features
-//! - **Interpretability**: Hard to determine which features are truly important
-//! - **Computational cost**: Extra feature computation and evaluation overhead
+//!
+//! * **Training difficulty**: Genetic algorithm must learn weights for correlated
+//!   features
+//! * **Interpretability**: Hard to determine which features are truly important
+//! * **Computational cost**: Extra feature computation and evaluation overhead
 //!
 //! # Example
 //!
@@ -199,8 +210,8 @@ impl FeatureBuilder {
 
     /// Build all raw board features with runtime normalization
     ///
-    /// Constructs only raw-transform features (no table-based transforms).
-    /// Includes survival, structure, and score features.
+    /// Constructs only raw-transform features (no table-based transforms). Includes
+    /// survival, structure, and score features.
     ///
     /// # Returns
     ///
@@ -220,8 +231,9 @@ impl FeatureBuilder {
     /// Build all board features including both raw and table transforms
     ///
     /// Constructs the complete feature set:
-    /// - Raw transforms for all features (survival, structure, score)
-    /// - Table transforms for survival features (KM-based)
+    ///
+    /// * Raw transforms for all features (survival, structure, score)
+    /// * Table transforms for survival features (KM-based)
     ///
     /// # Returns
     ///
@@ -241,8 +253,9 @@ impl FeatureBuilder {
     /// Build survival features with optional raw and table transforms
     ///
     /// Constructs survival-critical features:
-    /// - Holes (`num_holes`, `sum_of_hole_depth`)
-    /// - Height (`max_height`, `center_column_max_height`, `total_height`)
+    ///
+    /// * Holes (`num_holes`, `sum_of_hole_depth`)
+    /// * Height (`max_height`, `center_column_max_height`, `total_height`)
     ///
     /// Features from the same source are placed consecutively.
     ///
@@ -280,9 +293,10 @@ impl FeatureBuilder {
     /// Build structure features with raw transformations
     ///
     /// Constructs features that measure board structure quality:
-    /// - Surface metrics (bumpiness, roughness)
-    /// - Transition metrics (row, column)
-    /// - Well depth
+    ///
+    /// * Surface metrics (bumpiness, roughness)
+    /// * Transition metrics (row, column)
+    /// * Well depth
     ///
     /// # Returns
     ///
@@ -301,8 +315,9 @@ impl FeatureBuilder {
     /// Build score features
     ///
     /// Constructs features that directly relate to game score:
-    /// - Line clear bonus (discrete rewards)
-    /// - I-piece well reward (strategic bonus)
+    ///
+    /// * Line clear bonus (discrete rewards)
+    /// * I-piece well reward (strategic bonus)
     ///
     /// # Returns
     ///
@@ -313,18 +328,18 @@ impl FeatureBuilder {
 
     /// Build a linear penalty feature with P05-P95 normalization range.
     ///
-    /// Linear penalties provide smooth, continuous negative signals throughout the game,
-    /// using the full distribution (P05-P95) to normalize feature values.
+    /// Linear penalties provide smooth, continuous negative signals throughout the
+    /// game, using the full distribution (P05-P95) to normalize feature values.
     ///
-    /// # Normalization strategy
+    /// # Normalization Strategy
     ///
-    /// - **Range**: P05-P95 (captures most of the distribution)
-    /// - **Signal**: Negative (lower raw values are better)
-    /// - **Clipping**: Values outside [P05, P95] are clipped
-    /// - **Mapping**: Linear interpolation from [P05, P95] → [0.0, 1.0]
+    /// * **Range**: P05-P95 (captures most of the distribution)
+    /// * **Signal**: Negative (lower raw values are better)
+    /// * **Clipping**: Values outside [P05, P95] are clipped
+    /// * **Mapping**: Linear interpolation from [P05, P95] → [0.0, 1.0]
     ///
-    /// This approach provides gradual feedback across the entire game, making it suitable
-    /// for general board quality metrics that don't have critical thresholds.
+    /// This approach provides gradual feedback across the entire game, making it
+    /// suitable for general board quality metrics that don't have critical thresholds.
     fn build_raw_penalty_for<S>(&self, source: &S) -> Result<BoxedBoardFeature, BuildFeatureError>
     where
         S: BoardFeatureSource,
@@ -345,19 +360,20 @@ impl FeatureBuilder {
 
     /// Build a linear risk feature with P75-P95 normalization range (threshold-based).
     ///
-    /// Linear risk features provide thresholded negative signals that focus on dangerous
-    /// states, ignoring most of the game and only penalizing high-risk scenarios.
+    /// Linear risk features provide thresholded negative signals that focus on
+    /// dangerous states, ignoring most of the game and only penalizing high-risk
+    /// scenarios.
     ///
-    /// # Normalization strategy
+    /// # Normalization Strategy
     ///
-    /// - **Range**: P75-P95 (upper tail of distribution)
-    /// - **Signal**: Negative (lower raw values are better)
-    /// - **Clipping**: Values outside [P75, P95] are clipped
-    /// - **Mapping**: Linear interpolation from [P75, P95] → [0.0, 1.0]
+    /// * **Range**: P75-P95 (upper tail of distribution)
+    /// * **Signal**: Negative (lower raw values are better)
+    /// * **Clipping**: Values outside [P75, P95] are clipped
+    /// * **Mapping**: Linear interpolation from [P75, P95] → [0.0, 1.0]
     ///
-    /// This threshold-based approach reflects situations where the metric is only concerning
-    /// at extreme values (e.g., top-out risk only matters near the ceiling). Values below P75
-    /// are considered safe and map to 0.0.
+    /// This threshold-based approach reflects situations where the metric is only
+    /// concerning at extreme values (e.g., top-out risk only matters near the ceiling).
+    /// Values below P75 are considered safe and map to 0.0.
     fn build_raw_risk_for<S>(&self, source: &S) -> Result<BoxedBoardFeature, BuildFeatureError>
     where
         S: BoardFeatureSource,
@@ -378,9 +394,9 @@ impl FeatureBuilder {
 
     /// Build a table-based KM survival feature for a given source
     ///
-    /// Creates a feature that transforms raw values through a lookup table
-    /// of Kaplan-Meier median survival times. Each raw feature value maps
-    /// to its corresponding median survival time.
+    /// Creates a feature that transforms raw values through a lookup table of
+    /// Kaplan-Meier median survival times. Each raw feature value maps to its
+    /// corresponding median survival time.
     ///
     /// # Type Parameters
     ///
@@ -426,8 +442,9 @@ impl FeatureBuilder {
 
     /// Build discrete bonus for line clears with emphasis on 4-line tetrises.
     ///
-    /// Rewards efficient line clearing with strong preference for 4-line clears (tetrises).
-    /// This is a per-placement action reward, not a cumulative board state metric.
+    /// Rewards efficient line clearing with strong preference for 4-line clears
+    /// (tetrises). This is a per-placement action reward, not a cumulative board state
+    /// metric.
     ///
     /// See [`LineClearBonus`] for transform and normalization details.
     ///
@@ -446,8 +463,9 @@ impl FeatureBuilder {
 
     /// Build triangular reward for optimal I-piece well setup at board edges.
     ///
-    /// Rewards I-piece well construction at optimal depth (~4) for efficient tetris execution.
-    /// This balances the well depth penalties by recognizing when vertical wells are strategic.
+    /// Rewards I-piece well construction at optimal depth (~4) for efficient tetris
+    /// execution. This balances the well depth penalties by recognizing when vertical
+    /// wells are strategic.
     ///
     /// See [`IWellReward`] for transform and normalization details.
     ///

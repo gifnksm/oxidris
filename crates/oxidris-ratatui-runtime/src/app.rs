@@ -9,7 +9,8 @@ use crate::Runtime;
 pub trait App {
     /// Initializes the application.
     ///
-    /// Called at the start of `Runtime::run()`. Use this to configure `tick_rate/frame_rate`.
+    /// Called at the start of `Runtime::run()`. Use this to configure
+    /// `tick_rate/frame_rate`.
     fn init(&mut self, runtime: &mut Runtime);
 
     /// Returns whether the application should exit.

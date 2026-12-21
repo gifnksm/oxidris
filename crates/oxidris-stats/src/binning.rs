@@ -1,18 +1,18 @@
 //! Adaptive binning for data analysis
 //!
-//! This module provides adaptive binning algorithms that create bins based on
-//! data distribution rather than fixed intervals. This is particularly useful
-//! for handling skewed distributions where fixed-width bins would result in
-//! many empty bins or bins with insufficient samples.
+//! This module provides adaptive binning algorithms that create bins based on data
+//! distribution rather than fixed intervals. This is particularly useful for
+//! handling skewed distributions where fixed-width bins would result in many empty
+//! bins or bins with insufficient samples.
 //!
 //! # Adaptive Binning Algorithm
 //!
 //! The adaptive binning algorithm creates bins such that each bin contains
 //! approximately a target percentage of total samples. This approach:
 //!
-//! - **Preserves granularity** where sample density is high (typically low values)
-//! - **Groups sparse values** together for stable statistics
-//! - **Ensures minimum samples** per bin for reliable analysis
+//! * **Preserves granularity** where sample density is high (typically low values)
+//! * **Groups sparse values** together for stable statistics
+//! * **Ensures minimum samples** per bin for reliable analysis
 //!
 //! # Examples
 //!
@@ -43,8 +43,8 @@ use std::collections::BTreeMap;
 
 /// Information about an adaptive bin
 ///
-/// Contains the range, sample count, and representative value for a bin
-/// created by adaptive binning.
+/// Contains the range, sample count, and representative value for a bin created by
+/// adaptive binning.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct BinInfo<K> {
     /// The minimum value in this bin
@@ -79,18 +79,19 @@ impl<K> BinInfo<K> {
 /// Create adaptive bins for a set of values
 ///
 /// This function analyzes the distribution of values and creates bins such that
-/// each bin contains approximately `target_sample_percentage` of total samples.
-/// A minimum of 30 samples per bin is enforced to ensure statistical reliability.
+/// each bin contains approximately `target_sample_percentage` of total samples. A
+/// minimum of 30 samples per bin is enforced to ensure statistical reliability.
 ///
 /// The representative value for each bin is the midpoint of the unique values
-/// within that bin, which facilitates linear interpolation for values not in
-/// the mapping.
+/// within that bin, which facilitates linear interpolation for values not in the
+/// mapping.
 ///
 /// # Algorithm
 ///
 /// 1. Count occurrences of each unique value
 /// 2. Sort values in ascending order
-/// 3. Calculate target samples per bin: `max(total_samples × target_percentage, 30)`
+/// 3. Calculate target samples per bin:
+///    `max(total_samples × target_percentage, 30)`
 /// 4. Accumulate values into bins until reaching target
 /// 5. Compute bin info with midpoint representative
 ///
@@ -104,6 +105,8 @@ impl<K> BinInfo<K> {
 /// A mapping from each unique value to its bin information
 ///
 /// # Examples
+///
+/// The input distribution and requested bin fraction determine the resulting bins.
 ///
 /// ## Uniform Distribution
 ///

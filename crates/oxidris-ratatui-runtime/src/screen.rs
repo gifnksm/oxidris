@@ -14,7 +14,8 @@ use crate::{App, Runtime};
 /// 1. **Created** - Screen is constructed
 /// 2. **[`on_active`]** - Screen becomes active (foreground)
 /// 3. **Active** - Screen handles events, updates, and draws
-/// 4. **[`on_inactive`]** - Screen goes to background (Push) or is being removed (Pop/Replace/Exit)
+/// 4. **[`on_inactive`]** - Screen goes to background (Push) or is being removed
+///    (Pop/Replace/Exit)
 /// 5. **[`on_close`]** - Screen is being removed from stack (Pop/Replace/Exit only)
 /// 6. **Dropped** - Screen is destroyed
 ///
@@ -36,8 +37,9 @@ use crate::{App, Runtime};
 ///
 /// # Runtime Configuration
 ///
-/// Screens should configure [`Runtime`] settings (tick interval, render mode) in [`on_active`].
-/// This ensures the correct settings are applied when the screen becomes active.
+/// Screens should configure [`Runtime`] settings (tick interval, render mode) in
+/// [`on_active`]. This ensures the correct settings are applied when the screen
+/// becomes active.
 ///
 /// ```rust
 /// use crossterm::event::Event;
@@ -76,9 +78,9 @@ pub trait Screen: fmt::Debug {
     ///
     /// This is called:
     ///
-    /// - On app startup (for the initial screen)
-    /// - When this screen is pushed and becomes active
-    /// - When popping back to this screen (returning from a child screen)
+    /// * On app startup (for the initial screen)
+    /// * When this screen is pushed and becomes active
+    /// * When popping back to this screen (returning from a child screen)
     ///
     /// Use this to configure [`Runtime`] settings for this screen.
     fn on_active(&mut self, runtime: &mut Runtime);
@@ -87,12 +89,14 @@ pub trait Screen: fmt::Debug {
     ///
     /// This is called when:
     ///
-    /// - Pushing a new screen on top (current screen goes to background, may return later)
-    /// - Popping this screen (being removed, [`on_close`] will be called next)
-    /// - Replacing this screen (being removed, [`on_close`] will be called next)
-    /// - Exiting application (being removed, [`on_close`] will be called next)
+    /// * Pushing a new screen on top (current screen goes to background, may return
+    ///   later)
+    /// * Popping this screen (being removed, [`on_close`] will be called next)
+    /// * Replacing this screen (being removed, [`on_close`] will be called next)
+    /// * Exiting application (being removed, [`on_close`] will be called next)
     ///
-    /// Note: For Pop/Replace/Exit, both [`on_inactive`] and [`on_close`] are called in sequence.
+    /// Note: For Pop/Replace/Exit, both [`on_inactive`] and [`on_close`] are called in
+    /// sequence.
     ///
     /// [`on_close`]: Self::on_close
     /// [`on_inactive`]: Self::on_inactive
@@ -102,16 +106,16 @@ pub trait Screen: fmt::Debug {
     ///
     /// This is called when:
     ///
-    /// - Popping this screen (after [`on_inactive`])
-    /// - Replacing this screen (after [`on_inactive`])
-    /// - Exiting application (after [`on_inactive`])
+    /// * Popping this screen (after [`on_inactive`])
+    /// * Replacing this screen (after [`on_inactive`])
+    /// * Exiting application (after [`on_inactive`])
     ///
     /// This is NOT called when:
     ///
-    /// - Pushing a new screen on top (screen goes to background but stays in stack)
+    /// * Pushing a new screen on top (screen goes to background but stays in stack)
     ///
-    /// Use this for cleanup that should only happen when the screen is permanently removed,
-    /// such as saving state or releasing resources.
+    /// Use this for cleanup that should only happen when the screen is permanently
+    /// removed, such as saving state or releasing resources.
     ///
     /// [`on_inactive`]: Self::on_inactive
     fn on_close(&mut self, runtime: &mut Runtime);
@@ -134,20 +138,20 @@ pub enum ScreenTransition {
 
     /// Push a new screen on top of the current one.
     ///
-    /// Current screen goes to background (`on_inactive` called).
-    /// When the new screen is popped, current screen is reactivated (`on_active` called).
+    /// Current screen goes to background (`on_inactive` called). When the new screen is
+    /// popped, current screen is reactivated (`on_active` called).
     Push(Box<dyn Screen>),
 
     /// Pop the current screen and return to the previous one.
     ///
-    /// Current screen's `on_inactive` and `on_close` are called,
-    /// then previous screen's `on_active` is called.
+    /// Current screen's `on_inactive` and `on_close` are called, then previous screen's
+    /// `on_active` is called.
     Pop,
 
     /// Replace the current screen with a new one.
     ///
-    /// Current screen's `on_inactive` and `on_close` are called,
-    /// then new screen's `on_active` is called.
+    /// Current screen's `on_inactive` and `on_close` are called, then new screen's
+    /// `on_active` is called.
     Replace(Box<dyn Screen>),
 
     /// Exit the application.

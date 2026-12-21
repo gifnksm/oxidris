@@ -1,31 +1,41 @@
 # Review Process Guidelines
 
-This document defines the standard process for presenting, discussing, and completing reviews in a structured and interruptible manner.
+This document defines the standard process for presenting, discussing, and
+completing reviews in a structured and interruptible manner.
 
-- **Document type**: How-to guide
-- **Purpose**: Step-by-step process for conducting code and documentation reviews
-- **Audience**: AI assistants conducting reviews
-- **When to read**: When reviewing proposed changes or existing content
-- **Prerequisites**: None
-- **Related documents**: [when-to-ask.md](when-to-ask.md) (when to ask during reviews), [documentation-guidelines.md](documentation-guidelines.md) (for documentation reviews)
+* **Document type**: How-to guide
+* **Purpose**: Step-by-step process for conducting code and documentation
+  reviews
+* **Audience**: AI assistants conducting reviews
+* **When to read**: When reviewing proposed changes or existing content
+* **Prerequisites**: None
+* **Related documents**: [when-to-ask.md](when-to-ask.md) (when to ask during
+  reviews), [documentation-guidelines.md](documentation-guidelines.md) (for
+  documentation reviews)
 
 ## Principles
 
-- **Small batches**: Present changes in digestible chunks, not all at once
-- **Progressive disclosure**: Show overview first, then details step-by-step
-- **Clear progress**: Always indicate where we are in the review process
-- **Interruptible**: Support pausing and resuming reviews across conversations
-- **User confirmation**: Wait for user approval before proceeding to next step
-- **Language matching**: Follow the language matching rules in [AGENTS.md](../../AGENTS.md#communication) - present all templates and conversations in the same language the user is using
+* **Small batches**: Present changes in digestible chunks, not all at once
+* **Progressive disclosure**: Show overview first, then details step-by-step
+* **Clear progress**: Always indicate where we are in the review process
+* **Interruptible**: Support pausing and resuming reviews across conversations
+* **User confirmation**: Wait for user approval before proceeding to next step
+* **Language matching**: Follow the language matching rules in
+  [AGENTS.md](../../AGENTS.md#communication) - present all templates and
+  conversations in the same language the user is using
 
 ## Review Process
+
+A review starts with an overview, proceeds through individual items, and ends
+with a summary of decisions.
 
 ### Step 1: Present Overview
 
 Start with a high-level summary of what will be reviewed.
 
 > [!NOTE]
-> Present this template in the user's language (see [Language matching in AGENTS.md](../../AGENTS.md#communication))
+> Present this template in the user's language (see
+> [Language matching in AGENTS.md](../../AGENTS.md#communication))
 
 ```text
 ## Review Overview
@@ -47,23 +57,26 @@ Ready to proceed with detailed review?
 
 **Impact level definitions:**
 
-- **High**: Affects multiple systems, changes architecture, or impacts >10 files
-- **Medium**: Affects single system significantly, or impacts 3-10 files
-- **Low**: Localized changes, affects 1-2 files within one system
+* **High**: Affects multiple systems, changes architecture, or impacts >10 files
+* **Medium**: Affects single system significantly, or impacts 3-10 files
+* **Low**: Localized changes, affects 1-2 files within one system
 
 **Examples:**
 
-- Proposed changes: "3 files to modify in training system"
-- Existing content review: "5 consistency issues found in documentation-guidelines.md"
+* Proposed changes: "3 files to modify in training system"
+* Existing content review: "5 consistency issues found in
+  documentation-guidelines.md"
 
-**⚠️ Wait for user approval** before proceeding to details. Do not continue to Step 2 until the user confirms.
+**⚠️ Wait for user approval** before proceeding to details. Do not continue to
+Step 2 until the user confirms.
 
 ### Step 2: Review Items Step-by-Step
 
 Present each item individually.
 
 > [!NOTE]
-> Present this template in the user's language (see [Language matching in AGENTS.md](../../AGENTS.md#communication))
+> Present this template in the user's language (see
+> [Language matching in AGENTS.md](../../AGENTS.md#communication))
 
 ```text
 ## Review: Item X/N - [Item Name]
@@ -86,7 +99,8 @@ Present each item individually.
 Ready to proceed? Or any changes needed here?
 ```
 
-**⚠️ Wait for confirmation** before moving to next item. Do not proceed to the next item until the user confirms.
+**⚠️ Wait for confirmation** before moving to next item. Do not proceed to the
+next item until the user confirms.
 
 ### Step 3: Handle Feedback
 
@@ -109,22 +123,27 @@ When user requests changes:
 ```
 
 > [!NOTE]
-> Present this template in the user's language (see [Language matching in AGENTS.md](../../AGENTS.md#communication))
+> Present this template in the user's language (see
+> [Language matching in AGENTS.md](../../AGENTS.md#communication))
 
 ## Best Practices
 
+Track findings and their impact as the review proceeds so the work can be paused
+or resumed.
+
 ### Handling Discovered Issues
 
-While reviewing, if you discover issues in existing content (not part of the primary review focus):
+While reviewing, if you discover issues in existing content (not part of the
+primary review focus):
 
 #### Minor Issues (Fix Silently)
 
 **Fix immediately without asking:**
 
-- Typos in documentation or comments
-- Formatting inconsistencies
-- Broken links
-- Obvious syntax errors in markdown
+* Typos in documentation or comments
+* Formatting inconsistencies
+* Broken links
+* Obvious syntax errors in markdown
 
 **Note in review summary:**
 
@@ -139,10 +158,10 @@ While reviewing, if you discover issues in existing content (not part of the pri
 
 **Pause and ask the user:**
 
-- Design inconsistencies between documents
-- Contradictions in documentation
-- Outdated information that might be intentional
-- Unclear code that could be improved
+* Design inconsistencies between documents
+* Contradictions in documentation
+* Outdated information that might be intentional
+* Unclear code that could be improved
 
 **Example:**
 
@@ -162,9 +181,9 @@ Should I:
 
 **Stop and report immediately:**
 
-- Architectural problems requiring design discussion
-- Scope creep (requires work outside intended scope)
-- Fundamental flaws in approach
+* Architectural problems requiring design discussion
+* Scope creep (requires work outside intended scope)
+* Fundamental flaws in approach
 
 **Example:**
 
@@ -246,18 +265,18 @@ If conversation must pause or split across sessions:
 
 This allows the user to:
 
-- See exactly where we stopped
-- Resume easily in a new conversation
-- Track any pending feedback
+* See exactly where we stopped
+* Resume easily in a new conversation
+* Track any pending feedback
 
 ### Token Limit Awareness
 
 Monitor token usage proactively:
 
-- If approaching token limit (~80%), pause and create checkpoint
-- Provide clear resume instructions
-- Offer to continue in new conversation
-- Don't wait until hitting the limit
+* If approaching token limit (~80%), pause and create checkpoint
+* Provide clear resume instructions
+* Offer to continue in new conversation
+* Don't wait until hitting the limit
 
 Example:
 
@@ -271,21 +290,24 @@ Should we continue in a new conversation?
 
 ## Checkpoint Management
 
-For detailed checkpoint management guidelines, see [Checkpoint Management](checkpoint-management.md).
+For detailed checkpoint management guidelines, see
+[Checkpoint Management](checkpoint-management.md).
 
 **Quick reference for reviews:**
 
-- **When to checkpoint**: Multi-session reviews, before risky changes, when interruption expected
-- **Template**: Always use the exact template from [checkpoint-management.md](checkpoint-management.md#checkpoint-file-template)
-- **Location**: `.checkpoints/YYYY-MM-DD-description-checkpoint.md`
-- **Cleanup**: Delete after review completion and changes are committed
+* **When to checkpoint**: Multi-session reviews, before risky changes, when
+  interruption expected
+* **Template**: Always use the exact template from
+  [checkpoint-management.md](checkpoint-management.md#checkpoint-file-template)
+* **Location**: `.checkpoints/YYYY-MM-DD-description-checkpoint.md`
+* **Cleanup**: Delete after review completion and changes are committed
 
 **Review-specific checkpoint tips:**
 
-- List files/modules reviewed in "Completed Work"
-- Note discovered issues and their severity in "Notes"
-- Reference review process steps in "Next Steps"
-- Include cross-file impacts if found
+* List files/modules reviewed in "Completed Work"
+* Note discovered issues and their severity in "Notes"
+* Reference review process steps in "Next Steps"
+* Include cross-file impacts if found
 
 ### Cross-File Impact Tracking
 
@@ -405,33 +427,41 @@ The same process applies to both review types:
 
 ## Tips for Effective Reviews
 
-1. **Clarify review type upfront** - Change review or document review? Set expectations early
-2. **Keep each item focused** - One file, one issue, or one logical change at a time
+1. **Clarify review type upfront** - Change review or document review? Set
+   expectations early
+2. **Keep each item focused** - One file, one issue, or one logical change at a
+   time
 3. **Show impact and scope** - Not just what, but why and how much is affected
 4. **Track cross-file impacts** - Note when issues appear in multiple files
 5. **Provide relevant context** - But don't overwhelm with entire files
 6. **Be consistent** - Use the same format for each item
-7. **Respect cognitive load** - If user seems overwhelmed, break into smaller pieces
+7. **Respect cognitive load** - If user seems overwhelmed, break into smaller
+   pieces
 8. **Track everything** - Progress, feedback, pending items, discovered issues
 9. **Be interruptible** - Always ready to pause and resume
 10. **Fix minor issues proactively** - Don't bother user with trivial typos
 11. **Ask about medium issues** - When in doubt, ask
 12. **Stop for major issues** - Don't continue if fundamental problems exist
-13. **Visualize progress** - Use checklists, phase indicators, and completion percentages
+13. **Visualize progress** - Use checklists, phase indicators, and completion
+    percentages
 14. **Note related work** - Identify files that may need similar review
 
 ## Cross-Document Consistency Checks
 
-After large-scale changes (renaming, refactoring, architecture updates), perform cross-document consistency checks.
+After large-scale changes (renaming, refactoring, architecture updates), perform
+cross-document consistency checks.
 
-> **Note:** The compiler validates code correctness, but not documentation content. These checks focus on documentation (Markdown files and rustdoc comments), configuration files (Makefile, .gitignore, etc.) where consistency must be verified manually.
+> **Note:** The compiler validates code correctness, but not documentation
+> content. These checks focus on documentation (Markdown files and rustdoc
+> comments), configuration files (Makefile, .gitignore, etc.) where consistency
+> must be verified manually.
 
 **When to run:**
 
-- After renaming crates, modules, or major components
-- After moving or reorganizing documentation
-- After updating terminology or conventions
-- Periodically (e.g., after completing a major feature)
+* After renaming crates, modules, or major components
+* After moving or reorganizing documentation
+* After updating terminology or conventions
+* Periodically (e.g., after completing a major feature)
 
 **What to check:**
 
@@ -443,7 +473,7 @@ After large-scale changes (renaming, refactoring, architecture updates), perform
 
 **Tools to use:**
 
-```bash
+```console
 # Find all occurrences of old crate name
 grep -r "old-crate-name" --include="*.md" .
 
@@ -471,7 +501,7 @@ Use automated tools to catch issues early.
 
 **Primary tool:**
 
-```bash
+```console
 # Check all documentation (recommended)
 ./scripts/lint docs
 
@@ -484,22 +514,23 @@ This checks:
 1. **Typos** - Detects and fixes typos (with --fix)
 2. **Markdown style** - markdownlint compliance (with auto-fix using --fix)
 3. **Metadata blocks** - All docs have required metadata
-4. **Document types** - Types match official taxonomy (Reference, How-to guide, Tutorial, Explanation)
+4. **Document types** - Types match official taxonomy (Reference, How-to guide,
+   Tutorial, Explanation)
 5. **Internal links** - No broken links between markdown files
 
 **Additional tools:**
 
-| Tool       | When                                 | Command                                  |
-|------------|--------------------------------------|------------------------------------------|
-| shellcheck | After shell script changes           | `./scripts/lint shell`                   |
-| shfmt      | After shell script changes           | `./scripts/lint shell --fix`             |
-| cargo test | After doc changes with code examples | `cargo test --doc`                       |
-| cargo doc  | After rustdoc changes                | `cargo doc --no-deps`                    |
-| grep       | Custom cross-document searches       | `grep -r "pattern" --include="*.md"`     |
+| Tool       | When                                 | Command                              |
+| ---------- | ------------------------------------ | ------------------------------------ |
+| shellcheck | After shell script changes           | `./scripts/lint shell`               |
+| shfmt      | After shell script changes           | `./scripts/lint shell --fix`         |
+| cargo test | After doc changes with code examples | `cargo test --doc`                   |
+| cargo doc  | After rustdoc changes                | `cargo doc --no-deps`                |
+| grep       | Custom cross-document searches       | `grep -r "pattern" --include="*.md"` |
 
 **Individual checks (if needed):**
 
-```bash
+```console
 # Run only markdownlint (included in lint script)
 markdownlint .
 
@@ -510,8 +541,8 @@ markdownlint . --fix
 shellcheck scripts/*
 
 # Format shell scripts with shfmt
-shfmt -d scripts/  # check only
-shfmt -w scripts/  # write changes
+shfmt -d scripts/ # check only
+shfmt -w scripts/ # write changes
 
 # Verify doctests compile
 cargo test --doc --package oxidris-evaluator
@@ -537,10 +568,10 @@ After completing a review, reflect on the process to improve future reviews.
 
 **When to update this document:**
 
-- Discovered a useful technique not documented here
-- Found that existing guidance was unclear or incorrect
-- Identified a common pitfall to warn about
-- Learned a more efficient approach
+* Discovered a useful technique not documented here
+* Found that existing guidance was unclear or incorrect
+* Identified a common pitfall to warn about
+* Learned a more efficient approach
 
 **How to update:**
 

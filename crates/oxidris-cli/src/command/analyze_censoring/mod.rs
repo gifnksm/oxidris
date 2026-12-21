@@ -1,7 +1,7 @@
 //! Censoring analysis command
 //!
-//! Analyzes censoring patterns in gameplay data and performs Kaplan-Meier
-//! survival analysis to handle censored observations properly.
+//! Analyzes censoring patterns in gameplay data and performs Kaplan-Meier survival
+//! analysis to handle censored observations properly.
 
 mod feature;
 //mod stats;
@@ -35,8 +35,8 @@ pub(crate) struct AnalyzeCensoringArg {
     #[arg(long)]
     pub km_output_dir: Option<PathBuf>,
 
-    /// Generate normalization parameters and save to this path
-    /// Uses P05-P95 robust KM-based normalization
+    /// Generate normalization parameters and save to this path Uses P05-P95 robust
+    /// KM-based normalization
     #[arg(long)]
     pub normalization_output: Option<PathBuf>,
 }
