@@ -1,0 +1,4 @@
+publish = false
+shared-version = true
+consolidate-commits = true
+tag = false
