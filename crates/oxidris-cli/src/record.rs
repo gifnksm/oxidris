@@ -9,7 +9,7 @@ use std::{
 use anyhow::Context;
 use jiff::Timestamp;
 use oxidris_engine::{GameSession, GameStats, HoldError, PieceCollisionError, PieceSeed};
-use rand::Rng as _;
+use rand::RngExt as _;
 
 use crate::schema::record::{PlayerInfo, RecordedSession, TurnRecord};
 

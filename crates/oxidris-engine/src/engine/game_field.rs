@@ -1,4 +1,4 @@
-use rand::Rng as _;
+use rand::RngExt as _;
 
 use super::piece_buffer::PieceBuffer;
 use crate::{

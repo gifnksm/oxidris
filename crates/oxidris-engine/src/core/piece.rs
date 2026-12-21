@@ -1,7 +1,7 @@
 use std::iter;
 
 use arrayvec::ArrayVec;
-use rand::{Rng, distr::StandardUniform, prelude::Distribution};
+use rand::{Rng, RngExt as _, distr::StandardUniform, prelude::Distribution};
 use serde::{Deserialize, Serialize};
 
 use super::bit_board::{BitBoard, PIECE_SPAWN_X, PIECE_SPAWN_Y};
