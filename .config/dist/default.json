@@ -1,0 +1,7 @@
+{
+  "enabled": true,
+  "archive-name": "oxidris-cli",
+  "dist-packages": [{ "name": "oxidris-cli", "build-args": [] }],
+  "include": ["README.md", "LICENSE-APACHE", "LICENSE-MIT"],
+  "post-build": ["./scripts/dist-post-build"]
+}

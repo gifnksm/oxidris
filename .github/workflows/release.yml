@@ -61,9 +61,12 @@ jobs:
 
   build-dist:
     name: Build (dist)
+    needs: get-metadata
     uses: $/.github/workflows/reusable-build-dist.yml
     with:
       rust-toolchain: stable
+      dist-config: .config/dist/default.json
+      dist-version: ${{ needs.get-metadata.outputs.package-version }}
 
   check-rust:
     name: Check (rust)
@@ -121,12 +124,14 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Download built artifacts
+        if: ${{ needs.build-dist.outputs.enabled == 'true' }}
         uses: actions/download-artifact@v8.0.2
         with:
           pattern: artifact-*
           path: target/dist
           merge-multiple: true
       - name: Attest release assets
+        if: ${{ needs.build-dist.outputs.enabled == 'true' }}
         uses: actions/attest@v4.2.2
         with:
           subject-path: target/dist/*
@@ -134,9 +139,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          DIST_ENABLED: ${{ needs.build-dist.outputs.enabled }}
         run: |
+          assets=()
+          case "${DIST_ENABLED}" in
+            true) assets=(target/dist/*) ;;
+            false) ;;
+            *) echo "Missing distribution config result" >&2; exit 1 ;;
+          esac
           gh release create "$GITHUB_REF_NAME" \
-            target/dist/* \
+            "${assets[@]}" \
             --generate-notes \
             --verify-tag \
             --draft
@@ -159,6 +171,9 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+      - uses: dtolnay/rust-toolchain@v1
+        with:
+          toolchain: stable
       - uses: rust-lang/crates-io-auth-action@v1.0.6
         id: auth
       - run: cargo publish --workspace --locked
