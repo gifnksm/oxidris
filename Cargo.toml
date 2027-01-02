@@ -24,7 +24,7 @@ rand_distr = "0.6.0"
 rand_pcg = "0.10.3"
 ratatui = "0.30.2"
 serde = { version = "1.0.230", features = ["derive"] }
-serde_json = "1.0.157"
+serde_json = "1.0.158"
 
 oxidris-analysis = { path = "crates/oxidris-analysis", version = "0.1.0" }
 oxidris-engine = { path = "crates/oxidris-engine", version = "0.1.0" }
